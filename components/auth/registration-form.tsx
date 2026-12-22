@@ -20,6 +20,7 @@ import {
 import {
   ACCEPTED_IMAGE_TYPES,
   AUTH_ROUTES,
+  DEFAULT_USER_ROLE,
   INITIAL_REGISTRATION_FORM,
   PROFILE_IMAGE_MODES,
   ROLE_DASHBOARD_ROUTES,
@@ -120,14 +121,22 @@ export default function RegistrationForm() {
     }
   }
 
-  async function handleGoogleSignUp(role: UserRole) {
-    const redirectTo = ROLE_DASHBOARD_ROUTES[role]
+  async function handleGoogleSignUp() {
+    setError("")
 
-    await signIn.social({
-      provider: "google",
-      callbackURL: redirectTo,
-      newUserCallbackURL: `/api/auth/set-role?role=${role}`,
-    })
+    try {
+      // Google sign-up always assigns the default "patient" role (set in lib/auth.ts)
+      const { error: googleError } = await signIn.social({
+        provider: "google",
+        callbackURL: ROLE_DASHBOARD_ROUTES[DEFAULT_USER_ROLE],
+      })
+
+      if (googleError) {
+        throw new Error(googleError.message ?? "Google sign-up failed.")
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Google sign-up failed.")
+    }
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -206,63 +215,66 @@ export default function RegistrationForm() {
           </p>
         </div>
 
-        {/* Role Selector (applies to Google & Email signup) */}
-        <div className="mb-4 space-y-1.5">
-          <span className="block text-xs font-semibold text-heading">
-            I am registering as
-          </span>
-          <div
-            role="radiogroup"
-            aria-label="Select account role"
-            className="grid grid-cols-2 gap-2.5"
-          >
-            {USER_ROLE_OPTIONS.map((option) => {
-              const active = form.role === option.value
-              const Icon = option.value === "doctor" ? Stethoscope : User
-
-              return (
-                <button
-                  key={option.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={active}
-                  onClick={() => handleRoleChange(option.value)}
-                  className={cn(
-                    "flex h-10 items-center justify-center gap-2 rounded-lg border text-sm font-semibold transition-all",
-                    active
-                      ? "border-brand bg-brand-soft text-brand shadow-xs"
-                      : "border-border bg-surface text-body hover:bg-surface-subtle hover:text-heading"
-                  )}
-                >
-                  <Icon className="size-4 shrink-0" />
-                  {option.label}
-                </button>
-              )
-            })}
-          </div>
-        </div>
-
-        {/* Google Sign Up */}
+        {/* Google Sign Up (always registers as Patient) */}
         <Button
           type="button"
           variant="outline"
-          onClick={() => handleGoogleSignUp(form.role)}
+          onClick={handleGoogleSignUp}
           className="h-10 w-full gap-2.5 border-border bg-surface text-sm font-semibold text-heading hover:bg-surface-subtle"
         >
           <GoogleIcon />
           Continue with Google
         </Button>
+        <p className="mt-1.5 text-center text-[11px] text-caption">
+          Google sign-up registers you as a{" "}
+          <span className="font-medium text-body">Patient</span>.
+        </p>
 
         {/* Divider */}
         <div className="my-4 flex items-center gap-3">
           <span className="h-px flex-1 bg-border" />
           <span className="text-[11px] font-medium tracking-wide text-caption uppercase">
-            or
+            or register with email
           </span>
           <span className="h-px flex-1 bg-border" />
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-3.5">
+          {/* Role Selector (for Email signup) */}
+          <div className="space-y-1.5">
+            <span className="block text-xs font-semibold text-heading">
+              I am registering as
+            </span>
+            <div
+              role="radiogroup"
+              aria-label="Select account role"
+              className="grid grid-cols-2 gap-2.5"
+            >
+              {USER_ROLE_OPTIONS.map((option) => {
+                const active = form.role === option.value
+                const Icon = option.value === "doctor" ? Stethoscope : User
+
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => handleRoleChange(option.value)}
+                    className={cn(
+                      "flex h-10 items-center justify-center gap-2 rounded-lg border text-sm font-semibold transition-all",
+                      active
+                        ? "border-brand bg-brand-soft text-brand shadow-xs"
+                        : "border-border bg-surface text-body hover:bg-surface-subtle hover:text-heading"
+                    )}
+                  >
+                    <Icon className="size-4 shrink-0" />
+                    {option.label}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
           {/* Profile Photo (ImgBB Upload or Link) */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
