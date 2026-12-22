@@ -15,6 +15,7 @@ export const USER_ROLE_OPTIONS: readonly RoleOption[] = [
 export const ROLE_DASHBOARD_ROUTES: Record<UserRole, string> = {
   patient: "/dashboard/patient",
   doctor: "/dashboard/doctor",
+  admin: "/dashboard/admin",
 }
 
 export const INITIAL_REGISTRATION_FORM: RegistrationFormValues = {

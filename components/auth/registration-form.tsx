@@ -2,11 +2,13 @@
 
 import * as React from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import {
   Eye,
   EyeOff,
   ImagePlus,
   Link2,
+  Loader2,
   Lock,
   Mail,
   Stethoscope,
@@ -31,6 +33,7 @@ import type {
 } from "@/type/auth"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { signIn, signUp } from "@/lib/auth-client"
 
 function GoogleIcon() {
   return (
@@ -59,6 +62,7 @@ const inputClass =
   "h-10 w-full rounded-lg border border-border bg-surface pl-9.5 pr-3 text-sm text-heading placeholder:text-caption outline-none transition-colors focus:border-brand focus:ring-3 focus:ring-brand/15"
 
 export default function RegistrationForm() {
+  const router = useRouter()
   const [form, setForm] = React.useState<RegistrationFormValues>(
     INITIAL_REGISTRATION_FORM
   )
@@ -66,6 +70,8 @@ export default function RegistrationForm() {
   const [imageFile, setImageFile] = React.useState<File | null>(null)
   const [filePreview, setFilePreview] = React.useState<string>("")
   const [showPassword, setShowPassword] = React.useState(false)
+  const [submitting, setSubmitting] = React.useState(false)
+  const [error, setError] = React.useState<string>("")
 
   const fileInputRef = React.useRef<HTMLInputElement>(null)
 
@@ -117,18 +123,17 @@ export default function RegistrationForm() {
   async function handleGoogleSignUp(role: UserRole) {
     const redirectTo = ROLE_DASHBOARD_ROUTES[role]
 
-    // TODO: Connect Better Auth Google sign-up here.
-    // Example:
-    // await signIn.social({
-    //   provider: "google",
-    //   callbackURL: redirectTo,
-    //   newUserCallbackURL: `/api/auth/set-role?role=${role}`,
-    // })
-    void redirectTo
+    await signIn.social({
+      provider: "google",
+      callbackURL: redirectTo,
+      newUserCallbackURL: `/api/auth/set-role?role=${role}`,
+    })
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    setError("")
+    setSubmitting(true)
 
     const payload: RegistrationPayload = {
       ...form,
@@ -137,13 +142,51 @@ export default function RegistrationForm() {
     }
     const redirectTo = ROLE_DASHBOARD_ROUTES[payload.role]
 
-    // TODO:
-    // 1. If payload.imageMode === "upload" && payload.imageFile, upload to IMGBB_UPLOAD_URL
-    //    and use the returned URL as `image`.
-    // 2. Call signUp.email({ name, email, password, image, role, callbackURL: redirectTo }).
-    //    (Define `role` under `user.additionalFields` in lib/auth.ts.)
-    void payload
-    void redirectTo
+    try {
+      // 1. Upload profile photo via server route if a file was chosen
+      let imageUrl = payload.image.trim()
+
+      if (payload.imageMode === "upload" && payload.imageFile) {
+        const formData = new FormData()
+        formData.append("image", payload.imageFile)
+
+        const uploadResponse = await fetch("/api/upload", {
+          method: "POST",
+          body: formData,
+        })
+        const uploadData = (await uploadResponse.json()) as {
+          url?: string
+          error?: string
+        }
+
+        if (!uploadResponse.ok || !uploadData.url) {
+          throw new Error(uploadData.error ?? "Image upload failed.")
+        }
+
+        imageUrl = uploadData.url
+      }
+
+      // 2. Register user in MongoDB via Better Auth
+      const { error: signUpError } = await signUp.email({
+        name: payload.name.trim(),
+        email: payload.email.trim(),
+        password: payload.password,
+        image: imageUrl || undefined,
+        role: payload.role,
+        callbackURL: redirectTo,
+      })
+
+      if (signUpError) {
+        throw new Error(signUpError.message ?? "Registration failed.")
+      }
+
+      router.push(redirectTo)
+      router.refresh()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.")
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -414,12 +457,30 @@ export default function RegistrationForm() {
             </div>
           </div>
 
+          {/* Error Message */}
+          {error ? (
+            <p
+              role="alert"
+              className="rounded-lg border border-danger-border bg-danger-soft px-3 py-2 text-xs font-medium text-danger"
+            >
+              {error}
+            </p>
+          ) : null}
+
           {/* Submit */}
           <Button
             type="submit"
-            className="mt-1 h-10 w-full bg-brand-gradient text-sm font-semibold text-on-primary shadow-primary hover:opacity-95"
+            disabled={submitting}
+            className="mt-1 h-10 w-full gap-2 bg-brand-gradient text-sm font-semibold text-on-primary shadow-primary hover:opacity-95"
           >
-            Create Account
+            {submitting ? (
+              <>
+                <Loader2 className="size-4 animate-spin" />
+                Creating Account...
+              </>
+            ) : (
+              "Create Account"
+            )}
           </Button>
         </form>
 
