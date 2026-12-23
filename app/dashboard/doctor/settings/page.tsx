@@ -5,6 +5,8 @@ import type { DoctorAppointmentSettings } from "@/type/doctor-settings"
 import DoctorSettingsForm from "@/components/dashboard/doctor/doctor-settings-form"
 import { getDoctorSettings } from "@/lib/api/actions/doctor/settings"
 
+export const dynamic = "force-dynamic"
+
 export const metadata: Metadata = {
   title: "Appointment Settings | CuraCloud Doctor",
   description:
@@ -22,6 +24,8 @@ export default async function DoctorSettingsPage() {
     bufferBeforeMinutes: merged.bufferBeforeMinutes,
     bufferAfterMinutes: merged.bufferAfterMinutes,
     consultationMode: merged.consultationMode,
+    onlinePrice: merged.onlinePrice ?? "",
+    hospitals: Array.isArray(merged.hospitals) ? merged.hospitals : [],
     enforceDailyCap: merged.enforceDailyCap,
     maxAppointmentsPerDay: merged.maxAppointmentsPerDay,
     maxAppointmentsPerSlot: merged.maxAppointmentsPerSlot,

@@ -31,6 +31,8 @@ export default async function DoctorMySchedulePage() {
     maxAppointmentsPerSlot: merged.maxAppointmentsPerSlot,
     enforceDailyCap: merged.enforceDailyCap,
     consultationMode: merged.consultationMode,
+    onlinePrice: merged.onlinePrice ?? "",
+    hospitals: Array.isArray(merged.hospitals) ? merged.hospitals : [],
     maxAdvanceDays: merged.maxAdvanceDays,
     minNoticeHours: merged.minNoticeHours,
     allowOnlineBooking: merged.allowOnlineBooking,

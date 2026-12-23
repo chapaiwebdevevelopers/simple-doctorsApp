@@ -16,6 +16,10 @@ export const DOCTOR_SETTINGS_COPY = {
   bookingInstructionsHint:
     "Shown on the appointment confirmation screen (e.g., documents to bring or fasting guidelines).",
   ageLimitHint: "Leave empty to allow patients of all ages.",
+  addHospitalButton: "Add Hospital",
+  noHospitalsTitle: "No hospitals or chambers added yet.",
+  noHospitalsHint:
+    "Add your hospital name, chamber/room number, and consultation fees so they appear in your schedule.",
 } as const
 
 export const DOCTOR_SETTINGS_SECTIONS: readonly SettingsSectionMeta[] = [
@@ -24,6 +28,12 @@ export const DOCTOR_SETTINGS_SECTIONS: readonly SettingsSectionMeta[] = [
     title: "Duration & Buffers",
     description:
       "Set default consultation lengths, break buffers, and supported visit types.",
+  },
+  {
+    id: "hospitals",
+    title: "Hospitals & Chambers",
+    description:
+      "Add hospitals or clinics with room numbers, in-person fees, and online consultation prices.",
   },
   {
     id: "limits",

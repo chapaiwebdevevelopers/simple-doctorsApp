@@ -12,6 +12,7 @@ export type DayOfWeek =
 export interface TimeRange {
   start: string
   end: string
+  hospitalId?: string
 }
 
 export interface DayAvailability {
@@ -27,6 +28,9 @@ export interface ScheduleSlot {
   time: string
   endTime: string
   status: SlotStatus
+  hospitalId?: string
+  hospitalName?: string
+  chamber?: string
 }
 
 export interface BlockedDateRange {
@@ -46,6 +50,8 @@ export type ScheduleSettingsSummary = Pick<
   | "maxAppointmentsPerSlot"
   | "enforceDailyCap"
   | "consultationMode"
+  | "onlinePrice"
+  | "hospitals"
   | "maxAdvanceDays"
   | "minNoticeHours"
   | "allowOnlineBooking"

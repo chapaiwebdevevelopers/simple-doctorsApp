@@ -7,11 +7,19 @@ export type ConsultationMode = "in_person" | "video" | "both"
 
 export type DoctorSettingsSectionId =
   | "duration"
+  | "hospitals"
   | "limits"
   | "advance"
   | "cancellation"
   | "patients"
   | "rules"
+
+export interface DoctorHospital {
+  id: string
+  name: string
+  chamber: string
+  price: number | ""
+}
 
 export interface SelectOption<T extends string | number = string> {
   value: T
@@ -32,6 +40,8 @@ export interface DoctorAppointmentSettings {
   bufferBeforeMinutes: number
   bufferAfterMinutes: number
   consultationMode: ConsultationMode
+  onlinePrice: number | ""
+  hospitals: DoctorHospital[]
 
   // Booking limits
   enforceDailyCap: boolean

@@ -4,10 +4,13 @@ import * as React from "react"
 import { useRouter } from "next/navigation"
 import {
   BellRing,
+  Building2,
   CalendarClock,
   Clock3,
   Gauge,
+  Plus,
   ShieldAlert,
+  Trash2,
   UserCheck,
 } from "lucide-react"
 import { toast } from "sonner"
@@ -31,6 +34,7 @@ import {
 import type {
   DoctorAppointmentSettings,
   DoctorAppointmentSettingsPayload,
+  DoctorHospital,
   DoctorSettingsSectionId,
   SelectOption,
 } from "@/type/doctor-settings"
@@ -47,6 +51,7 @@ const sectionIcons: Record<
   React.ComponentType<{ className?: string }>
 > = {
   duration: Clock3,
+  hospitals: Building2,
   limits: Gauge,
   advance: CalendarClock,
   cancellation: ShieldAlert,
@@ -252,6 +257,39 @@ export default function DoctorSettingsForm({
     value: DoctorAppointmentSettings[K]
   ) {
     setSettings((prev) => ({ ...prev, [key]: value }))
+  }
+
+  function handleAddHospital() {
+    const newHospital: DoctorHospital = {
+      id: `hospital-${Date.now()}`,
+      name: "",
+      chamber: "",
+      price: "",
+    }
+    setSettings((prev) => ({
+      ...prev,
+      hospitals: [...prev.hospitals, newHospital],
+    }))
+  }
+
+  function handleUpdateHospital<K extends keyof DoctorHospital>(
+    id: string,
+    key: K,
+    value: DoctorHospital[K]
+  ) {
+    setSettings((prev) => ({
+      ...prev,
+      hospitals: prev.hospitals.map((hospital) =>
+        hospital.id === id ? { ...hospital, [key]: value } : hospital
+      ),
+    }))
+  }
+
+  function handleRemoveHospital(id: string) {
+    setSettings((prev) => ({
+      ...prev,
+      hospitals: prev.hospitals.filter((hospital) => hospital.id !== id),
+    }))
   }
 
   function handleDiscardChanges() {
@@ -503,8 +541,136 @@ export default function DoctorSettingsForm({
             </div>
           </SectionCard>
 
-          {/* 2. Booking Limits */}
+          {/* 2. Hospitals & Chambers */}
           <SectionCard {...DOCTOR_SETTINGS_SECTIONS[1]}>
+            {/* Single Doctor-Level Online Price */}
+            <div className="rounded-xl border border-brand-border/70 bg-brand-soft/40 p-4">
+              <div className="max-w-xs">
+                <NumberField
+                  id="onlinePrice"
+                  label="Online Consultation Price"
+                  value={settings.onlinePrice}
+                  min={0}
+                  placeholder="e.g. 700"
+                  suffix="video"
+                  onChange={(value) => handleFieldChange("onlinePrice", value)}
+                />
+              </div>
+              <p className="mt-1.5 text-xs text-body">
+                Single fee applied to all online/video consultations regardless
+                of hospital.
+              </p>
+            </div>
+
+            {settings.hospitals.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-border bg-surface-subtle/50 px-4 py-6 text-center">
+                <p className="text-sm font-semibold text-heading">
+                  {DOCTOR_SETTINGS_COPY.noHospitalsTitle}
+                </p>
+                <p className="mt-1 text-xs text-body">
+                  {DOCTOR_SETTINGS_COPY.noHospitalsHint}
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {settings.hospitals.map((hospital, index) => (
+                  <div
+                    key={hospital.id}
+                    className="space-y-3 rounded-xl border border-border bg-surface-subtle/40 p-4"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-brand uppercase">
+                        Hospital #{index + 1}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveHospital(hospital.id)}
+                        aria-label={`Remove hospital ${index + 1}`}
+                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-border bg-surface px-2.5 text-xs font-medium text-body transition-colors hover:border-danger-border hover:bg-danger-soft hover:text-danger"
+                      >
+                        <Trash2 className="size-3.5" />
+                        Remove
+                      </button>
+                    </div>
+
+                    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                      <div className="space-y-1.5">
+                        <label
+                          htmlFor={`hospital-name-${hospital.id}`}
+                          className="block text-xs font-semibold text-heading"
+                        >
+                          Hospital Name
+                        </label>
+                        <input
+                          id={`hospital-name-${hospital.id}`}
+                          type="text"
+                          required
+                          value={hospital.name}
+                          onChange={(e) =>
+                            handleUpdateHospital(
+                              hospital.id,
+                              "name",
+                              e.target.value
+                            )
+                          }
+                          placeholder="e.g. City Care Hospital"
+                          className={fieldControlClass}
+                        />
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label
+                          htmlFor={`hospital-chamber-${hospital.id}`}
+                          className="block text-xs font-semibold text-heading"
+                        >
+                          Chamber / Room No
+                        </label>
+                        <input
+                          id={`hospital-chamber-${hospital.id}`}
+                          type="text"
+                          required
+                          value={hospital.chamber}
+                          onChange={(e) =>
+                            handleUpdateHospital(
+                              hospital.id,
+                              "chamber",
+                              e.target.value
+                            )
+                          }
+                          placeholder="e.g. Room 302, Floor 3"
+                          className={fieldControlClass}
+                        />
+                      </div>
+
+                      <NumberField
+                        id={`hospital-price-${hospital.id}`}
+                        label="In-Person Price"
+                        value={hospital.price}
+                        min={0}
+                        placeholder="e.g. 1000"
+                        suffix="visit"
+                        onChange={(value) =>
+                          handleUpdateHospital(hospital.id, "price", value)
+                        }
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={handleAddHospital}
+              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-brand-border bg-brand-soft/60 px-4 text-sm font-semibold text-brand transition-colors hover:bg-brand-soft sm:w-auto"
+            >
+              <Plus className="size-4" />
+              {DOCTOR_SETTINGS_COPY.addHospitalButton}
+            </button>
+          </SectionCard>
+
+          {/* 3. Booking Limits */}
+          <SectionCard {...DOCTOR_SETTINGS_SECTIONS[2]}>
             <ToggleRow
               id="enforceDailyCap"
               {...DOCTOR_SETTINGS_RULE_LABELS.enforceDailyCap}
@@ -560,7 +726,7 @@ export default function DoctorSettingsForm({
           </SectionCard>
 
           {/* 3. Advance Booking Window */}
-          <SectionCard {...DOCTOR_SETTINGS_SECTIONS[2]}>
+          <SectionCard {...DOCTOR_SETTINGS_SECTIONS[3]}>
             <ToggleRow
               id="allowSameDayBooking"
               {...DOCTOR_SETTINGS_RULE_LABELS.allowSameDayBooking}
@@ -589,7 +755,7 @@ export default function DoctorSettingsForm({
           </SectionCard>
 
           {/* 4. Cancellation & Rescheduling */}
-          <SectionCard {...DOCTOR_SETTINGS_SECTIONS[3]}>
+          <SectionCard {...DOCTOR_SETTINGS_SECTIONS[4]}>
             <div className="space-y-3">
               <ToggleRow
                 id="allowCancellation"
@@ -667,7 +833,7 @@ export default function DoctorSettingsForm({
           </SectionCard>
 
           {/* 5. Patient Restrictions */}
-          <SectionCard {...DOCTOR_SETTINGS_SECTIONS[4]}>
+          <SectionCard {...DOCTOR_SETTINGS_SECTIONS[5]}>
             <div className="space-y-2">
               <span className="block text-xs font-semibold text-heading">
                 Who Can Book Appointments
@@ -784,7 +950,7 @@ export default function DoctorSettingsForm({
           </SectionCard>
 
           {/* 6. Other Rules & Reminders */}
-          <SectionCard {...DOCTOR_SETTINGS_SECTIONS[5]}>
+          <SectionCard {...DOCTOR_SETTINGS_SECTIONS[6]}>
             <div className="space-y-3">
               <ToggleRow
                 id="allowOnlineBooking"

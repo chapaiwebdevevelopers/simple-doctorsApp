@@ -12,6 +12,8 @@ export const INITIAL_DOCTOR_SETTINGS: DoctorAppointmentSettings = {
   bufferBeforeMinutes: 0,
   bufferAfterMinutes: 10,
   consultationMode: "both",
+  onlinePrice: "",
+  hospitals: [],
 
   // Booking limits
   enforceDailyCap: true,

@@ -3,6 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import {
+  Building2,
   CalendarDays,
   CalendarOff,
   Check,
@@ -24,6 +25,7 @@ import {
   JS_DAY_TO_KEY,
 } from "@/const/doctor-schedule"
 import { DOCTOR_SCHEDULE_COPY } from "@/static/doctor-schedule"
+import type { DoctorHospital } from "@/type/doctor-settings"
 import type {
   BlockedDateRange,
   DayAvailability,
@@ -73,7 +75,8 @@ function generateSlotsForRanges(
   durationMinutes: number,
   bufferMinutes: number,
   bookedTimes: Set<string>,
-  closedTimes: Set<string>
+  closedTimes: Set<string>,
+  hospitals: DoctorHospital[]
 ): ScheduleSlot[] {
   const safeDuration = Math.max(durationMinutes, 5)
   const step = safeDuration + Math.max(bufferMinutes, 0)
@@ -82,6 +85,9 @@ function generateSlotsForRanges(
   for (const range of ranges) {
     const startMin = parseMinutes(range.start)
     const endMin = parseMinutes(range.end)
+    const hospital = range.hospitalId
+      ? hospitals.find((h) => h.id === range.hospitalId)
+      : undefined
 
     for (let cursor = startMin; cursor + safeDuration <= endMin; cursor += step) {
       const time = formatMinutes(cursor)
@@ -92,7 +98,14 @@ function generateSlotsForRanges(
           ? "closed"
           : "open"
 
-      slots.push({ time, endTime, status })
+      slots.push({
+        time,
+        endTime,
+        status,
+        hospitalId: hospital?.id,
+        hospitalName: hospital?.name,
+        chamber: hospital?.chamber,
+      })
     }
   }
 
@@ -148,6 +161,11 @@ export default function DoctorScheduleManager({
   const selectedDayConfig = weeklyAvailability.find(
     (item) => item.day === selectedDayKey
   )
+  const selectedWeekdayLabel =
+    selectedDayConfig?.label ??
+    new Date(`${selectedDate}T00:00:00`).toLocaleDateString("en-US", {
+      weekday: "long",
+    })
   const dateIsBlocked = isDateBlocked(selectedDate, blockedDates)
 
   const bookedTimes = React.useMemo(
@@ -169,12 +187,14 @@ export default function DoctorScheduleManager({
       settings.defaultDurationMinutes,
       bufferMinutes,
       bookedTimes,
-      closedTimes
+      closedTimes,
+      settings.hospitals
     )
   }, [
     selectedDayConfig,
     dateIsBlocked,
     settings.defaultDurationMinutes,
+    settings.hospitals,
     bufferMinutes,
     bookedTimes,
     closedTimes,
@@ -523,7 +543,18 @@ export default function DoctorScheduleManager({
               const isExpanded = expandedDay === item.day
               const summaryText =
                 item.active && item.ranges.length > 0
-                  ? item.ranges.map((r) => `${r.start} – ${r.end}`).join(" · ")
+                  ? item.ranges
+                      .map((r) => {
+                        const hospital = r.hospitalId
+                          ? settings.hospitals.find(
+                              (h) => h.id === r.hospitalId
+                            )
+                          : undefined
+                        return hospital?.name
+                          ? `${r.start} – ${r.end} (${hospital.name})`
+                          : `${r.start} – ${r.end}`
+                      })
+                      .join(" · ")
                   : DOCTOR_SCHEDULE_COPY.closedLabel
 
               return (
@@ -564,47 +595,89 @@ export default function DoctorScheduleManager({
                   </div>
 
                   {isExpanded ? (
-                    <div className="space-y-2.5 border-t border-border bg-surface p-3">
+                    <div className="space-y-3 border-t border-border bg-surface p-3">
                       {item.ranges.map((range, index) => (
                         <div
                           key={`${item.day}-${index}`}
-                          className="flex flex-wrap items-center gap-2"
+                          className="space-y-2 rounded-lg border border-border bg-surface-subtle/40 p-2.5"
                         >
-                          <input
-                            type="time"
-                            value={range.start}
-                            onChange={(e) =>
-                              handleUpdateRange(
-                                item.day,
-                                index,
-                                "start",
-                                e.target.value
-                              )
-                            }
-                            className="h-9 min-w-0 flex-1 rounded-lg border border-border bg-surface px-2.5 font-number text-xs text-heading outline-none focus:border-brand focus:ring-3 focus:ring-brand/15"
-                          />
-                          <span className="text-xs text-caption">to</span>
-                          <input
-                            type="time"
-                            value={range.end}
-                            onChange={(e) =>
-                              handleUpdateRange(
-                                item.day,
-                                index,
-                                "end",
-                                e.target.value
-                              )
-                            }
-                            className="h-9 min-w-0 flex-1 rounded-lg border border-border bg-surface px-2.5 font-number text-xs text-heading outline-none focus:border-brand focus:ring-3 focus:ring-brand/15"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => handleRemoveRange(item.day, index)}
-                            aria-label="Remove shift"
-                            className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-border text-body transition-colors hover:border-danger-border hover:bg-danger-soft hover:text-danger"
-                          >
-                            <Trash2 className="size-3.5" />
-                          </button>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <input
+                              type="time"
+                              value={range.start}
+                              onChange={(e) =>
+                                handleUpdateRange(
+                                  item.day,
+                                  index,
+                                  "start",
+                                  e.target.value
+                                )
+                              }
+                              className="h-9 min-w-0 flex-1 rounded-lg border border-border bg-surface px-2.5 font-number text-xs text-heading outline-none focus:border-brand focus:ring-3 focus:ring-brand/15"
+                            />
+                            <span className="text-xs text-caption">to</span>
+                            <input
+                              type="time"
+                              value={range.end}
+                              onChange={(e) =>
+                                handleUpdateRange(
+                                  item.day,
+                                  index,
+                                  "end",
+                                  e.target.value
+                                )
+                              }
+                              className="h-9 min-w-0 flex-1 rounded-lg border border-border bg-surface px-2.5 font-number text-xs text-heading outline-none focus:border-brand focus:ring-3 focus:ring-brand/15"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveRange(item.day, index)}
+                              aria-label="Remove shift"
+                              className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-body transition-colors hover:border-danger-border hover:bg-danger-soft hover:text-danger"
+                            >
+                              <Trash2 className="size-3.5" />
+                            </button>
+                          </div>
+
+                          {/* Hospital / Chamber Selector per Shift */}
+                          {settings.hospitals.length > 0 ? (
+                            <div className="flex items-center gap-2">
+                              <Building2 className="size-3.5 shrink-0 text-caption" />
+                              <select
+                                aria-label={`Hospital for ${item.label} shift ${index + 1}`}
+                                value={range.hospitalId ?? ""}
+                                onChange={(e) =>
+                                  handleUpdateRange(
+                                    item.day,
+                                    index,
+                                    "hospitalId",
+                                    e.target.value
+                                  )
+                                }
+                                className="h-8 min-w-0 flex-1 rounded-lg border border-border bg-surface px-2.5 text-xs text-heading outline-none focus:border-brand focus:ring-3 focus:ring-brand/15"
+                              >
+                                <option value="">Select hospital / chamber</option>
+                                {settings.hospitals.map((hospital) => (
+                                  <option key={hospital.id} value={hospital.id}>
+                                    {hospital.name || "Unnamed Hospital"}
+                                    {hospital.chamber
+                                      ? ` — ${hospital.chamber}`
+                                      : ""}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                          ) : (
+                            <p className="text-[11px] text-caption">
+                              No hospitals configured.{" "}
+                              <Link
+                                href="/dashboard/doctor/settings#hospitals"
+                                className="font-semibold text-brand hover:underline"
+                              >
+                                Add in Settings
+                              </Link>
+                            </p>
+                          )}
                         </div>
                       ))}
 
@@ -627,10 +700,10 @@ export default function DoctorScheduleManager({
         {/* Right Card: Open Slots & Leave Blocker */}
         <DashboardSectionCard
           icon={Clock3}
-          title={`${DOCTOR_SCHEDULE_COPY.slotsTitle} (${formatDateLabel(selectedDate)})`}
+          title={`${DOCTOR_SCHEDULE_COPY.slotsTitle} (${selectedWeekdayLabel}, ${formatDateLabel(selectedDate)})`}
           description={DOCTOR_SCHEDULE_COPY.slotsDescription}
         >
-          {/* Date Picker + Bulk Actions */}
+          {/* Date Picker + Auto-detected Weekday + Bulk Actions */}
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div className="space-y-1">
               <label
@@ -639,13 +712,33 @@ export default function DoctorScheduleManager({
               >
                 Select Date
               </label>
-              <input
-                id="slot-date"
-                type="date"
-                value={selectedDate}
-                onChange={(e) => setSelectedDate(e.target.value)}
-                className="h-9 w-full rounded-lg border border-border bg-surface px-3 font-number text-xs text-heading outline-none focus:border-brand focus:ring-3 focus:ring-brand/15 sm:w-44"
-              />
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  id="slot-date"
+                  type="date"
+                  value={selectedDate}
+                  onChange={(e) => setSelectedDate(e.target.value)}
+                  className="h-9 w-full rounded-lg border border-border bg-surface px-3 font-number text-xs text-heading outline-none focus:border-brand focus:ring-3 focus:ring-brand/15 sm:w-44"
+                />
+                <span
+                  className={cn(
+                    "inline-flex h-9 items-center rounded-lg border px-2.5 text-xs font-semibold",
+                    dateIsBlocked
+                      ? "border-danger-border bg-danger-soft text-danger"
+                      : selectedDayConfig?.active
+                        ? "border-brand-border bg-brand-soft text-brand"
+                        : "border-border bg-surface-subtle text-caption"
+                  )}
+                >
+                  {selectedWeekdayLabel}
+                  {" · "}
+                  {dateIsBlocked
+                    ? "Blocked"
+                    : selectedDayConfig?.active
+                      ? "Open"
+                      : "Closed"}
+                </span>
+              </div>
             </div>
 
             {slots.length > 0 ? (
@@ -687,14 +780,14 @@ export default function DoctorScheduleManager({
 
                 return (
                   <button
-                    key={slot.time}
+                    key={`${slot.time}-${slot.hospitalId ?? "none"}`}
                     type="button"
                     disabled={isBooked}
                     onClick={() => handleToggleSlot(slot.time)}
                     title={
                       isBooked
                         ? DOCTOR_SCHEDULE_COPY.bookedTooltip
-                        : `${slot.time} – ${slot.endTime}`
+                        : `${slot.time} – ${slot.endTime}${slot.hospitalName ? ` · ${slot.hospitalName}` : ""}${slot.chamber ? ` (${slot.chamber})` : ""}`
                     }
                     className={cn(
                       "rounded-xl border px-3 py-2.5 text-center font-number text-xs font-semibold transition-all",
@@ -711,6 +804,12 @@ export default function DoctorScheduleManager({
                     <span className="mt-0.5 block text-[10px] font-medium opacity-80">
                       {slot.endTime}
                     </span>
+                    {slot.hospitalName ? (
+                      <span className="mt-1 block truncate font-sans text-[10px] font-medium opacity-90">
+                        {slot.hospitalName}
+                        {slot.chamber ? ` · ${slot.chamber}` : ""}
+                      </span>
+                    ) : null}
                   </button>
                 )
               })}
@@ -993,6 +1092,44 @@ export default function DoctorScheduleManager({
               ))}
             </div>
           </div>
+        </div>
+
+        {/* Hospitals & Chambers + Single Online Price Summary */}
+        <div className="space-y-3 border-t border-border pt-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-heading text-sm font-bold text-heading">
+              Hospitals & Chambers
+            </h3>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-border bg-brand-soft px-3 py-1 font-number text-xs font-semibold text-brand">
+              Online Price: {settings.onlinePrice === "" ? "Not set" : settings.onlinePrice}
+            </span>
+          </div>
+
+          {settings.hospitals.length > 0 ? (
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {settings.hospitals.map((hospital) => (
+                <div
+                  key={hospital.id}
+                  className="rounded-xl border border-border bg-surface-subtle/40 p-3.5"
+                >
+                  <p className="truncate text-sm font-bold text-heading">
+                    {hospital.name || "Unnamed Hospital"}
+                  </p>
+                  <p className="mt-0.5 truncate text-xs text-body">
+                    Chamber: {hospital.chamber || "Not set"}
+                  </p>
+                  <p className="mt-2.5 border-t border-border pt-2 font-number text-xs text-caption">
+                    In-Person Price:{" "}
+                    <strong className="text-heading">
+                      {hospital.price === "" ? "—" : hospital.price}
+                    </strong>
+                  </p>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-xs text-caption">No hospitals added yet.</p>
+          )}
         </div>
       </DashboardSectionCard>
     </div>
