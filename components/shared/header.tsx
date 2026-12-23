@@ -2,9 +2,15 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
-import { Menu, X } from "lucide-react"
+import { usePathname, useRouter } from "next/navigation"
+import { LayoutDashboard, LogOut, Menu, X } from "lucide-react"
 
+import {
+  AUTH_ROUTES,
+  DEFAULT_USER_ROLE,
+  ROLE_DASHBOARD_ROUTES,
+} from "@/const/auth"
+import { signOut, useSession } from "@/lib/auth-client"
 import { cn } from "@/lib/utils"
 
 const navLinks = [
@@ -22,13 +28,36 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`)
 }
 
+function getDashboardRoute(role?: string | null) {
+  if (role === "patient" || role === "doctor" || role === "admin") {
+    return ROLE_DASHBOARD_ROUTES[role]
+  }
+
+  return ROLE_DASHBOARD_ROUTES[DEFAULT_USER_ROLE]
+}
+
 export default function Header() {
   const pathname = usePathname()
-  const [mobileOpen, setMobileOpen] = React.useState(false)
+  const router = useRouter()
+  const { data: session, isPending } = useSession()
+  const [mobileOpenPath, setMobileOpenPath] = React.useState<string | null>(null)
+  const [loggingOut, setLoggingOut] = React.useState(false)
 
-  React.useEffect(() => {
-    setMobileOpen(false)
-  }, [pathname])
+  const mobileOpen = mobileOpenPath === pathname
+  const dashboardHref = getDashboardRoute(session?.user?.role)
+
+  async function handleLogout() {
+    setLoggingOut(true)
+
+    try {
+      await signOut()
+      setMobileOpenPath(null)
+      router.push(AUTH_ROUTES.signIn)
+      router.refresh()
+    } finally {
+      setLoggingOut(false)
+    }
+  }
 
   // Public navbar only — hidden on dashboard routes (e.g. /dashboard, /patient/dashboard).
   if (
@@ -76,13 +105,40 @@ export default function Header() {
           })}
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
-          <Link
-            href="/patient/dashboard"
-            className="rounded-lg px-3.5 py-2 text-sm font-medium text-body transition-colors hover:bg-surface-subtle hover:text-heading"
-          >
-            Sign In
-          </Link>
+        <div className="hidden items-center gap-2.5 md:flex">
+          {isPending ? (
+            <span
+              className="h-9 w-24 animate-pulse rounded-lg bg-surface-subtle"
+              aria-hidden="true"
+            />
+          ) : session?.user ? (
+            <>
+              <Link
+                href={dashboardHref}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-brand-border bg-brand-soft px-3.5 py-2 text-sm font-semibold text-brand transition-colors hover:bg-brand-border/40"
+              >
+                <LayoutDashboard className="size-4" />
+                Dashboard
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={loggingOut}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3.5 py-2 text-sm font-medium text-body transition-colors hover:border-danger-border hover:bg-danger-soft hover:text-danger disabled:opacity-50"
+              >
+                <LogOut className="size-4" />
+                {loggingOut ? "Logging out..." : "Logout"}
+              </button>
+            </>
+          ) : (
+            <Link
+              href={AUTH_ROUTES.signIn}
+              className="rounded-lg px-3.5 py-2 text-sm font-medium text-body transition-colors hover:bg-surface-subtle hover:text-heading"
+            >
+              Sign In
+            </Link>
+          )}
+
           <Link
             href="/doctors"
             className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary shadow-primary transition-all hover:bg-primary/90 active:translate-y-px"
@@ -93,7 +149,11 @@ export default function Header() {
 
         <button
           type="button"
-          onClick={() => setMobileOpen((open) => !open)}
+          onClick={() =>
+            setMobileOpenPath((current) =>
+              current === pathname ? null : pathname
+            )
+          }
           aria-expanded={mobileOpen}
           aria-label={mobileOpen ? "Close menu" : "Open menu"}
           className="flex size-10 items-center justify-center rounded-lg border border-border text-body transition-colors hover:bg-surface-subtle hover:text-heading md:hidden"
@@ -129,12 +189,39 @@ export default function Header() {
             })}
 
             <div className="mt-3 flex flex-col gap-2 border-t border-border pt-4">
-              <Link
-                href="/patient/dashboard"
-                className="rounded-lg border border-border px-3.5 py-2.5 text-center text-sm font-medium text-body transition-colors hover:bg-surface-subtle hover:text-heading"
-              >
-                Sign In
-              </Link>
+              {isPending ? (
+                <span
+                  className="h-10 w-full animate-pulse rounded-lg bg-surface-subtle"
+                  aria-hidden="true"
+                />
+              ) : session?.user ? (
+                <>
+                  <Link
+                    href={dashboardHref}
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-brand-border bg-brand-soft px-3.5 py-2.5 text-sm font-semibold text-brand transition-colors hover:bg-brand-border/40"
+                  >
+                    <LayoutDashboard className="size-4" />
+                    Dashboard
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    disabled={loggingOut}
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-border px-3.5 py-2.5 text-sm font-medium text-body transition-colors hover:border-danger-border hover:bg-danger-soft hover:text-danger disabled:opacity-50"
+                  >
+                    <LogOut className="size-4" />
+                    {loggingOut ? "Logging out..." : "Logout"}
+                  </button>
+                </>
+              ) : (
+                <Link
+                  href={AUTH_ROUTES.signIn}
+                  className="rounded-lg border border-border px-3.5 py-2.5 text-center text-sm font-medium text-body transition-colors hover:bg-surface-subtle hover:text-heading"
+                >
+                  Sign In
+                </Link>
+              )}
+
               <Link
                 href="/doctors"
                 className="rounded-lg bg-primary px-3.5 py-2.5 text-center text-sm font-semibold text-on-primary shadow-primary transition-all hover:bg-primary/90 active:translate-y-px"
