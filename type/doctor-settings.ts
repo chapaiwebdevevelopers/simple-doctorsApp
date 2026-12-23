@@ -70,3 +70,8 @@ export interface DoctorAppointmentSettings {
   sendReminder1h: boolean
   bookingInstructions: string
 }
+
+export interface DoctorAppointmentSettingsPayload
+  extends DoctorAppointmentSettings {
+  userId: string
+}

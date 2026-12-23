@@ -9,6 +9,7 @@ import {
   ShieldAlert,
   UserCheck,
 } from "lucide-react"
+import { toast } from "sonner"
 
 import {
   BUFFER_OPTIONS,
@@ -28,13 +29,17 @@ import {
 } from "@/static/doctor-settings"
 import type {
   DoctorAppointmentSettings,
+  DoctorAppointmentSettingsPayload,
   DoctorSettingsSectionId,
   SelectOption,
 } from "@/type/doctor-settings"
 import DashboardActionButtons from "@/components/dashboard/shared/dashboard-action-buttons"
 import DashboardPageHeader from "@/components/dashboard/shared/dashboard-page-header"
 import DashboardSectionCard from "@/components/dashboard/shared/dashboard-section-card"
+import { useSession } from "@/lib/auth-client"
 import { cn } from "@/lib/utils"
+import { doctorSettings } from "@/lib/api/actions/doctor/settings"
+import { server } from "@/lib/api/defaultserver"
 
 const sectionIcons: Record<
   DoctorSettingsSectionId,
@@ -220,6 +225,7 @@ function ToggleRow({
 }
 
 export default function DoctorSettingsForm() {
+  const { data: session } = useSession()
   const [savedSettings, setSavedSettings] =
     React.useState<DoctorAppointmentSettings>(INITIAL_DOCTOR_SETTINGS)
   const [settings, setSettings] = React.useState<DoctorAppointmentSettings>(
@@ -255,19 +261,33 @@ export default function DoctorSettingsForm() {
     event.preventDefault()
     setSaving(true)
 
-    const payload: DoctorAppointmentSettings = { ...settings }
+    const payload: DoctorAppointmentSettingsPayload = {
+      userId: session?.user?.id ?? "",
+      ...settings,
+    }
     console.log(payload)
+
     // TODO: Replace with your API call to persist settings in the database.
     // Example:
-    // const res = await fetch("/api/doctor/settings", {
-    //   method: "PATCH",
-    //   headers: { "Content-Type": "application/json" },
-    //   body: JSON.stringify(payload),
-    // })
-    // if (!res.ok) throw new Error("Failed to save settings")
-    void payload
+    const data = (await doctorSettings(payload)) as {
+      upsertedCount?: number
+      modifiedCount?: number
+      matchedCount?: number
+    }
+    console.log(data)
+    if (
+      data?.upsertedCount === 1
+    ) {
+      toast.success("Settings created successfully")
+    }
+    else if (data?.modifiedCount === 1) {
+      toast.info("Settings updated successfully")
+    }
+    else {
+      toast.error("Failed to save settings")
+    }
 
-    setSavedSettings(payload)
+    setSavedSettings(settings)
     setSaving(false)
   }
 

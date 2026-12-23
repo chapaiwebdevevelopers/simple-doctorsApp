@@ -1,0 +1,1 @@
+export const ALLMETHODS = ["GET", "POST", "PUT", "DELETE","PATCH"] as const;
