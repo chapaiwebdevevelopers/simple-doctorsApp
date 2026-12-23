@@ -39,7 +39,7 @@ export const authFetch = async (api: string, options?: AuthFetchOptions) => {
     },
     body: options?.body,
   })
-
+  console.log(res)
   if (!res.ok) {
     throw new Error(`Request failed (${res.status} ${res.statusText})`);
   }
