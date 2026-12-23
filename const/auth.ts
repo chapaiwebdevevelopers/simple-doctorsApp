@@ -2,6 +2,7 @@ import type {
   ImageModeOption,
   RegistrationFormValues,
   RoleOption,
+  SignInFormValues,
   UserRole,
 } from "@/type/auth"
 
@@ -24,6 +25,12 @@ export const INITIAL_REGISTRATION_FORM: RegistrationFormValues = {
   email: "",
   password: "",
   image: "",
+}
+
+export const INITIAL_SIGN_IN_FORM: SignInFormValues = {
+  email: "",
+  password: "",
+  rememberMe: false,
 }
 
 export const PROFILE_IMAGE_MODES: readonly ImageModeOption[] = [

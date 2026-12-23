@@ -15,6 +15,12 @@ export interface RegistrationFormValues {
   image: string
 }
 
+export interface SignInFormValues {
+  email: string
+  password: string
+  rememberMe: boolean
+}
+
 export interface RegistrationPayload extends RegistrationFormValues {
   imageFile: File | null
   imageMode: ProfileImageMode
