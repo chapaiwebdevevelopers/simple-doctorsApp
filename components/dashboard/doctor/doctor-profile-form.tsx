@@ -14,6 +14,7 @@ import {
   Trash2,
   Upload,
   UserRound,
+  X,
 } from "lucide-react"
 import { toast } from "sonner"
 
@@ -25,6 +26,7 @@ import {
   VERIFICATION_STATUS_LABELS,
 } from "@/const/doctor-profile"
 import { ACCEPTED_IMAGE_TYPES } from "@/const/auth"
+import { DEFAULT_MAX_DOCTOR_TAGS, SPECIALTIES } from "@/const/specialties"
 import {
   DOCTOR_PROFILE_COPY,
   DOCTOR_PROFILE_SECTIONS,
@@ -81,6 +83,7 @@ function normalizeProfile(
     speciality: remote.speciality ?? fallback.speciality,
     subSpeciality: remote.subSpeciality ?? fallback.subSpeciality,
     bmdcRegistration: remote.bmdcRegistration ?? fallback.bmdcRegistration,
+    tags: Array.isArray(remote.tags) ? remote.tags : fallback.tags,
     experienceYears: remote.experienceYears ?? fallback.experienceYears,
     experiences: Array.isArray(remote.experiences)
       ? remote.experiences
@@ -184,11 +187,13 @@ function ToggleRow({
 interface DoctorProfileFormProps {
   initialProfile: DoctorProfileData
   profileLoaded: boolean
+  maxTags?: number
 }
 
 export default function DoctorProfileForm({
   initialProfile,
   profileLoaded,
+  maxTags = DEFAULT_MAX_DOCTOR_TAGS,
 }: DoctorProfileFormProps) {
   const router = useRouter()
   const [savedProfile, setSavedProfile] =
@@ -201,6 +206,7 @@ export default function DoctorProfileForm({
   const [uploadingKey, setUploadingKey] = React.useState<string | null>(null)
   const [currentPassword, setCurrentPassword] = React.useState("")
   const [newPassword, setNewPassword] = React.useState("")
+  const [tagInput, setTagInput] = React.useState("")
 
   const hasChanges = React.useMemo(
     () => JSON.stringify(profile) !== JSON.stringify(savedProfile),
@@ -217,6 +223,42 @@ export default function DoctorProfileForm({
     value: DoctorProfileData[K]
   ) {
     setProfile((prev) => ({ ...prev, [key]: value }))
+  }
+
+  function handleAddTag(rawValue?: string) {
+    const value = (rawValue ?? tagInput).trim().replace(/,+$/, "").trim()
+    if (!value) return
+
+    if (profile.tags.length >= maxTags) {
+      toast.warning(`You can add up to ${maxTags} tags`)
+      return
+    }
+
+    const exists = profile.tags.some(
+      (tag) => tag.toLowerCase() === value.toLowerCase()
+    )
+    if (exists) {
+      toast.info("Tag already added")
+      setTagInput("")
+      return
+    }
+
+    setProfile((prev) => ({ ...prev, tags: [...prev.tags, value] }))
+    setTagInput("")
+  }
+
+  function handleRemoveTag(tagToRemove: string) {
+    setProfile((prev) => ({
+      ...prev,
+      tags: prev.tags.filter((tag) => tag !== tagToRemove),
+    }))
+  }
+
+  function handleTagKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "Enter" || event.key === ",") {
+      event.preventDefault()
+      handleAddTag()
+    }
   }
 
   function handleDiscardChanges() {
@@ -743,16 +785,29 @@ export default function DoctorProfileForm({
                 >
                   Speciality
                 </label>
-                <input
+                <select
                   id="profile-speciality"
-                  type="text"
                   value={profile.speciality}
                   onChange={(e) =>
                     handleFieldChange("speciality", e.target.value)
                   }
-                  placeholder="e.g. Cardiology"
                   className={inputClass}
-                />
+                >
+                  <option value="">Select speciality</option>
+                  {profile.speciality &&
+                  !(SPECIALTIES as readonly string[]).includes(
+                    profile.speciality
+                  ) ? (
+                    <option value={profile.speciality}>
+                      {profile.speciality}
+                    </option>
+                  ) : null}
+                  {SPECIALTIES.map((specialty) => (
+                    <option key={specialty} value={specialty}>
+                      {specialty}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div className="space-y-1.5">
@@ -791,6 +846,83 @@ export default function DoctorProfileForm({
                   placeholder="Additional board certifications, trainings, or fellowships"
                   className="w-full rounded-lg border border-border bg-surface px-3.5 py-2.5 text-sm text-heading outline-none placeholder:text-caption focus:border-brand focus:ring-3 focus:ring-brand/15"
                 />
+              </div>
+
+              {/* Search Tags (symptoms, conditions, keywords — limit controlled by admin) */}
+              <div className="space-y-2 sm:col-span-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label
+                    htmlFor="profile-tags-input"
+                    className="block text-xs font-semibold text-heading"
+                  >
+                    Search Tags (Symptoms & Conditions)
+                  </label>
+                  <span
+                    className={cn(
+                      "rounded-full border px-2.5 py-0.5 font-number text-[11px] font-semibold",
+                      profile.tags.length >= maxTags
+                        ? "border-warning/30 bg-warning-soft text-warning"
+                        : "border-brand-border bg-brand-soft text-brand"
+                    )}
+                  >
+                    {profile.tags.length} / {maxTags} tags
+                  </span>
+                </div>
+
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <input
+                    id="profile-tags-input"
+                    type="text"
+                    value={tagInput}
+                    disabled={profile.tags.length >= maxTags}
+                    onChange={(e) => setTagInput(e.target.value)}
+                    onKeyDown={handleTagKeyDown}
+                    placeholder={
+                      profile.tags.length >= maxTags
+                        ? `Maximum limit of ${maxTags} tags reached`
+                        : "e.g. fever, chest pain, migraine (press Enter)"
+                    }
+                    className={cn(inputClass, "flex-1")}
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={
+                      profile.tags.length >= maxTags || !tagInput.trim()
+                    }
+                    onClick={() => handleAddTag()}
+                    className="h-10 shrink-0 gap-1.5 border-brand-border bg-brand-soft px-4 text-xs font-semibold text-brand hover:bg-brand-border/40"
+                  >
+                    <Plus className="size-3.5" />
+                    Add Tag
+                  </Button>
+                </div>
+
+                {profile.tags.length > 0 ? (
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {profile.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-brand-border bg-brand-soft px-3 py-1 text-xs font-semibold text-brand"
+                      >
+                        {tag}
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveTag(tag)}
+                          aria-label={`Remove tag ${tag}`}
+                          className="rounded-full p-0.5 transition-colors hover:bg-brand-border/50"
+                        >
+                          <X className="size-3" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-caption">
+                    Add keywords like symptoms or treatments so patients can
+                    find you easily in search.
+                  </p>
+                )}
               </div>
             </div>
           </DashboardSectionCard>

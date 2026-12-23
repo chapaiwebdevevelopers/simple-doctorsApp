@@ -17,6 +17,7 @@ export type DoctorSettingsSectionId =
 export interface DoctorHospital {
   id: string
   name: string
+  location: string
   chamber: string
   price: number | ""
 }

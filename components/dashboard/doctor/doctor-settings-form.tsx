@@ -263,6 +263,7 @@ export default function DoctorSettingsForm({
     const newHospital: DoctorHospital = {
       id: `hospital-${Date.now()}`,
       name: "",
+      location: "",
       chamber: "",
       price: "",
     }
@@ -593,7 +594,7 @@ export default function DoctorSettingsForm({
                       </button>
                     </div>
 
-                    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                    <div className="grid gap-3 sm:grid-cols-2">
                       <div className="space-y-1.5">
                         <label
                           htmlFor={`hospital-name-${hospital.id}`}
@@ -614,6 +615,30 @@ export default function DoctorSettingsForm({
                             )
                           }
                           placeholder="e.g. City Care Hospital"
+                          className={fieldControlClass}
+                        />
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label
+                          htmlFor={`hospital-location-${hospital.id}`}
+                          className="block text-xs font-semibold text-heading"
+                        >
+                          Hospital Location
+                        </label>
+                        <input
+                          id={`hospital-location-${hospital.id}`}
+                          type="text"
+                          required
+                          value={hospital.location ?? ""}
+                          onChange={(e) =>
+                            handleUpdateHospital(
+                              hospital.id,
+                              "location",
+                              e.target.value
+                            )
+                          }
+                          placeholder="e.g. Dhanmondi, Dhaka"
                           className={fieldControlClass}
                         />
                       </div>

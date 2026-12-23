@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 
 import { INITIAL_DOCTOR_PROFILE } from "@/const/doctor-profile"
+import { DEFAULT_MAX_DOCTOR_TAGS } from "@/const/specialties"
 import type { DoctorProfileData } from "@/type/doctor-profile"
 import DoctorProfileForm from "@/components/dashboard/doctor/doctor-profile-form"
 import { getDoctorProfile } from "@/lib/api/actions/doctor/profile"
@@ -37,6 +38,9 @@ function buildInitialProfile(
       remote?.subSpeciality ?? INITIAL_DOCTOR_PROFILE.subSpeciality,
     bmdcRegistration:
       remote?.bmdcRegistration ?? INITIAL_DOCTOR_PROFILE.bmdcRegistration,
+    tags: Array.isArray(remote?.tags)
+      ? remote.tags
+      : INITIAL_DOCTOR_PROFILE.tags,
     experienceYears:
       remote?.experienceYears ?? INITIAL_DOCTOR_PROFILE.experienceYears,
     experiences: Array.isArray(remote?.experiences)
@@ -71,12 +75,16 @@ export default async function DoctorProfilePage() {
 
   const initialProfile = buildInitialProfile(remote, session?.user)
 
+  // TODO: Replace DEFAULT_MAX_DOCTOR_TAGS with the value from your admin settings API
+  const maxTags = DEFAULT_MAX_DOCTOR_TAGS
+
   return (
     <div className="w-full">
       <DoctorProfileForm
         initialProfile={initialProfile}
         // check APi not null and  Object.keys() returns an array containing all the object's property names.
         profileLoaded={remote !== null && Object.keys(remote).length > 0}
+        maxTags={maxTags}
       />
     </div>
   )

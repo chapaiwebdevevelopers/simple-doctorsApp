@@ -55,6 +55,7 @@ export interface DoctorProfileData {
   speciality: string
   subSpeciality: string
   bmdcRegistration: string
+  tags: string[]
 
   // Experience & Career
   experienceYears: number | ""
