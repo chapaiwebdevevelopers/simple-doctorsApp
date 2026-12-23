@@ -10,16 +10,16 @@ type AuthFetchOptions = {
 
 
 // Get session from the frontend and send it to backend by headers 
-export const getSession = async()=>{
+export const getSession = async () => {
   const session = await auth.api.getSession({
     headers: await headers()
   })
   return session;
 }
 // if not token added then send unauthorized
-export const getToken=async()=>{
+export const getToken = async () => {
   const session = await getSession();
-  if(!session || !session.session.token){
+  if (!session || !session.session.token) {
     redirect("/unauthorized")
   }
   return session.session.token
@@ -27,15 +27,15 @@ export const getToken=async()=>{
 }
 
 
-export const authFetch = async(api:string, options?: AuthFetchOptions)=>{
+export const authFetch = async (api: string, options?: AuthFetchOptions) => {
   const token = await getToken();
-  const res = await fetch(api,{
+  const res = await fetch(api, {
     method: options?.method,
-    headers:{
+    headers: {
       ...options?.headers,
-    /*  send token to the backend as authorization*/
-    
-    //   authorization:`Bearer ${token}`,
+      /*  send token to the backend as authorization*/
+
+      //   authorization:`Bearer ${token}`,
     },
     body: options?.body,
   })

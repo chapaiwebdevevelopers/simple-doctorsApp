@@ -63,8 +63,10 @@ export interface DoctorAppointmentSettings {
   maxPatientAge: number | ""
 
   // Other rules & notifications
+  allowOnlineBooking: boolean
   autoConfirmBookings: boolean
   allowWalkIns: boolean
+  preventDuplicateBooking: boolean
   sendConfirmationEmail: boolean
   sendReminder24h: boolean
   sendReminder1h: boolean

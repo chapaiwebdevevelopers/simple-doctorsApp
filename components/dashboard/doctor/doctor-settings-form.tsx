@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useRouter } from "next/navigation"
 import {
   BellRing,
   CalendarClock,
@@ -224,13 +225,19 @@ function ToggleRow({
   )
 }
 
-export default function DoctorSettingsForm() {
+interface DoctorSettingsFormProps {
+  initialSettings?: DoctorAppointmentSettings
+}
+
+export default function DoctorSettingsForm({
+  initialSettings = INITIAL_DOCTOR_SETTINGS,
+}: DoctorSettingsFormProps) {
+  const router = useRouter()
   const { data: session } = useSession()
   const [savedSettings, setSavedSettings] =
-    React.useState<DoctorAppointmentSettings>(INITIAL_DOCTOR_SETTINGS)
-  const [settings, setSettings] = React.useState<DoctorAppointmentSettings>(
-    INITIAL_DOCTOR_SETTINGS
-  )
+    React.useState<DoctorAppointmentSettings>(initialSettings)
+  const [settings, setSettings] =
+    React.useState<DoctorAppointmentSettings>(initialSettings)
   const [activeSection, setActiveSection] =
     React.useState<DoctorSettingsSectionId>("duration")
   const [saving, setSaving] = React.useState(false)
@@ -251,10 +258,10 @@ export default function DoctorSettingsForm() {
     setSettings(savedSettings)
   }
 
-  function handleResetDefaults() {
+  async function handleResetDefaults() {
     setSettings(INITIAL_DOCTOR_SETTINGS)
     // TODO: Optionally call your API to reset settings on the server.
-    // Example: await fetch("/api/doctor/settings/reset", { method: "POST" })
+    //  const res =await fetch("/api/doctor/settings/reset", { method: "POST" })
   }
 
   async function handleSaveSettings(event: React.FormEvent<HTMLFormElement>) {
@@ -267,28 +274,35 @@ export default function DoctorSettingsForm() {
     }
     console.log(payload)
 
-    // TODO: Replace with your API call to persist settings in the database.
-    // Example:
-    const data = (await doctorSettings(payload)) as {
-      upsertedCount?: number
-      modifiedCount?: number
-      matchedCount?: number
-    }
-    console.log(data)
-    if (
-      data?.upsertedCount === 1
-    ) {
-      toast.success("Settings created successfully")
-    }
-    else if (data?.modifiedCount === 1) {
-      toast.info("Settings updated successfully")
-    }
-    else {
-      toast.error("Failed to save settings")
-    }
+    try {
+      const data = (await doctorSettings(payload)) as {
+        upsertedCount?: number
+        modifiedCount?: number
+        matchedCount?: number
+      }
 
-    setSavedSettings(settings)
-    setSaving(false)
+      console.log("Setting data", data)
+      if (data?.upsertedCount === 1) {
+        toast.success("Settings created successfully")
+        setSavedSettings(settings)
+        router.refresh()
+      } else if (data?.modifiedCount === 1) {
+        toast.success("Settings updated successfully")
+        setSavedSettings(settings)
+        router.refresh()
+      } else if (data?.matchedCount === 1) {
+        toast.info("No changes found")
+        setSavedSettings(settings)
+      } else {
+        toast.error("Failed to save settings")
+      }
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Failed to save settings"
+      )
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
@@ -773,6 +787,20 @@ export default function DoctorSettingsForm() {
           <SectionCard {...DOCTOR_SETTINGS_SECTIONS[5]}>
             <div className="space-y-3">
               <ToggleRow
+                id="allowOnlineBooking"
+                {...DOCTOR_SETTINGS_RULE_LABELS.allowOnlineBooking}
+                checked={settings.allowOnlineBooking}
+                onChange={(value) =>
+                  handleFieldChange("allowOnlineBooking", value)
+                }
+              />
+              <ToggleRow
+                id="allowWalkIns"
+                {...DOCTOR_SETTINGS_RULE_LABELS.allowWalkIns}
+                checked={settings.allowWalkIns}
+                onChange={(value) => handleFieldChange("allowWalkIns", value)}
+              />
+              <ToggleRow
                 id="autoConfirmBookings"
                 {...DOCTOR_SETTINGS_RULE_LABELS.autoConfirmBookings}
                 checked={settings.autoConfirmBookings}
@@ -781,10 +809,12 @@ export default function DoctorSettingsForm() {
                 }
               />
               <ToggleRow
-                id="allowWalkIns"
-                {...DOCTOR_SETTINGS_RULE_LABELS.allowWalkIns}
-                checked={settings.allowWalkIns}
-                onChange={(value) => handleFieldChange("allowWalkIns", value)}
+                id="preventDuplicateBooking"
+                {...DOCTOR_SETTINGS_RULE_LABELS.preventDuplicateBooking}
+                checked={settings.preventDuplicateBooking}
+                onChange={(value) =>
+                  handleFieldChange("preventDuplicateBooking", value)
+                }
               />
             </div>
 

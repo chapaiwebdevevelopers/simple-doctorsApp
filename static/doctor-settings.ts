@@ -98,6 +98,11 @@ export const DOCTOR_SETTINGS_RULE_LABELS = {
     description:
       "Flag or require approval after a patient misses multiple appointments.",
   },
+  allowOnlineBooking: {
+    title: "Online booking",
+    description:
+      "Allow patients to book appointments online from your public profile.",
+  },
   autoConfirmBookings: {
     title: "Auto-confirm new bookings",
     description:
@@ -107,6 +112,11 @@ export const DOCTOR_SETTINGS_RULE_LABELS = {
     title: "Allow walk-in patients",
     description:
       "Reserve room for clinic staff to add unscheduled walk-in visits.",
+  },
+  preventDuplicateBooking: {
+    title: "Prevent duplicate booking",
+    description:
+      "Stop the same patient from booking multiple overlapping or duplicate slots.",
   },
   sendConfirmationEmail: {
     title: "Send booking confirmation",

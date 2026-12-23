@@ -43,8 +43,10 @@ export const INITIAL_DOCTOR_SETTINGS: DoctorAppointmentSettings = {
   maxPatientAge: "",
 
   // Other rules & notifications
+  allowOnlineBooking: true,
   autoConfirmBookings: true,
   allowWalkIns: false,
+  preventDuplicateBooking: true,
   sendConfirmationEmail: true,
   sendReminder24h: true,
   sendReminder1h: true,
