@@ -1,0 +1,23 @@
+export const DOCTORS_PAGE_COPY = {
+  title: "Find a Doctor",
+  subtitle: "Browse verified specialists and book an appointment in minutes.",
+  searchLabel: "Search",
+  searchPlaceholder: "Doctor name or keyword...",
+  specialtyLabel: "Specialty",
+  allSpecialties: "All Specialties",
+  availabilityLabel: "Availability",
+  sortLabel: "Sort by",
+  filterButton: "Filter",
+  foundLabel: "doctors found",
+  foundSingleLabel: "doctor found",
+  gridButton: "Grid",
+  listButton: "List",
+  bookButton: "Book",
+  detailsButton: "Details",
+  previousButton: "Previous",
+  nextButton: "Next",
+  emptyTitle: "No doctors found",
+  emptyDescription:
+    "Try adjusting your search keyword, specialty, or availability filters.",
+  resetButton: "Reset Filters",
+} as const
