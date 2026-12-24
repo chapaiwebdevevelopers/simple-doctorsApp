@@ -89,8 +89,8 @@ export const DASHBOARD_NAV_ITEMS: Record<
       icon: "patients",
     },
     {
-      href: "/dashboard/admin/appointments",
-      label: "Appointments",
+      href: "/dashboard/admin/booking",
+      label: "Booking Management",
       icon: "appointments",
     },
     {
