@@ -3,6 +3,7 @@ import { Figtree, Manrope, Plus_Jakarta_Sans } from "next/font/google"
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import Header from "@/components/shared/header"
+import Footer from "@/components/shared/footer"
 import { Toaster } from "@/components/ui/sonner"
 import { cn } from "@/lib/utils"
 
@@ -47,6 +48,7 @@ export default function RootLayout({
         <ThemeProvider>
           <Header />
           {children}
+          <Footer />
           <Toaster position="top-right" />
         </ThemeProvider>
       </body>

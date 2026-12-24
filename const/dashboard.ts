@@ -21,16 +21,12 @@ export const DASHBOARD_NAV_ITEMS: Record<
       label: "My Schedule",
       icon: "schedule",
     },
-    {
-      href: "/dashboard/doctor/appointmentsetup",
-      label: "Appointment Setup",
-      icon: "setup",
-    },
-    {
-      href: "/dashboard/doctor/mypatients",
-      label: "My Patients",
-      icon: "patients",
-    },
+
+    // {
+    //   href: "/dashboard/doctor/mypatients",
+    //   label: "My Patients",
+    //   icon: "patients",
+    // },
     {
       href: "/dashboard/doctor/profile",
       label: "Profile",
