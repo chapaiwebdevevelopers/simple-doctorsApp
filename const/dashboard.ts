@@ -46,8 +46,8 @@ export const DASHBOARD_NAV_ITEMS: Record<
       exact: true,
     },
     {
-      href: "/dashboard/patient/appointments",
-      label: "My Appointments",
+      href: "/dashboard/patient/mybooking",
+      label: "My Bookings",
       icon: "appointments",
     },
     {

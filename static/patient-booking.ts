@@ -1,0 +1,43 @@
+import type { PatientBooking } from "@/type/patient-booking"
+
+export const PATIENT_BOOKINGS: readonly PatientBooking[] = [
+  {
+    id: "BK-2026-1048",
+    doctorId: "doctor-sarah-ahmed",
+    doctorName: "Dr. Sarah Ahmed",
+    specialty: "Cardiology",
+    hospitalName: "CuraCloud Medical Center",
+    roomNo: "Room 304",
+    date: "24 Dec 2026",
+    slotTime: "10:30 AM",
+    endTime: "11:00 AM",
+    price: 75,
+    status: "unpaid",
+  },
+  {
+    id: "BK-2026-1021",
+    doctorId: "doctor-michael-chen",
+    doctorName: "Dr. Michael Chen",
+    specialty: "Neurology",
+    hospitalName: "Northside Specialist Hospital",
+    roomNo: "Room 118",
+    date: "28 Dec 2026",
+    slotTime: "2:15 PM",
+    endTime: "2:45 PM",
+    price: 90,
+    status: "paid",
+  },
+  {
+    id: "BK-2026-0994",
+    doctorId: "doctor-priya-sharma",
+    doctorName: "Dr. Priya Sharma",
+    specialty: "Dermatology",
+    hospitalName: "CuraCloud Medical Center",
+    roomNo: "Room 205",
+    date: "16 Dec 2026",
+    slotTime: "9:00 AM",
+    endTime: "9:30 AM",
+    price: 65,
+    status: "completed",
+  },
+] as const
