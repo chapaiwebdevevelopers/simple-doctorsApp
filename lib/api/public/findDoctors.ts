@@ -45,6 +45,7 @@ export function normalizeDoctorRes(json: DoctorsApiResponse): {
         role: user.role,
         name: user.name ?? "Doctor",
         image: user.image,
+        intro: user.intro ?? "",
         gender: user.gender,
         phone: user.phone,
         email: user.email,

@@ -9,10 +9,14 @@ export const INITIAL_DOCTOR_SETTINGS: DoctorAppointmentSettings = {
   // Duration & buffer
   defaultDurationMinutes: 30,
   followUpDurationMinutes: 15,
+  followUpEligibilityDays: 14,
+  followUpInstructions:
+    "Follow-up visits apply within the eligibility window with your previous prescription or test reports.",
   bufferBeforeMinutes: 0,
   bufferAfterMinutes: 10,
   consultationMode: "both",
   onlinePrice: "",
+  onlineFollowUpPrice: "",
   hospitals: [],
 
   // Booking limits

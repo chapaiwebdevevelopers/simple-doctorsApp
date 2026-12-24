@@ -25,6 +25,7 @@ function buildInitialProfile(
     // is always initialized with valid data.
     name: remote?.name ?? sessionUser?.name ?? INITIAL_DOCTOR_PROFILE.name,
     image: remote?.image ?? sessionUser?.image ?? INITIAL_DOCTOR_PROFILE.image,
+    intro: remote?.intro ?? INITIAL_DOCTOR_PROFILE.intro,
     dateOfBirth: remote?.dateOfBirth ?? INITIAL_DOCTOR_PROFILE.dateOfBirth,
     gender: remote?.gender ?? INITIAL_DOCTOR_PROFILE.gender,
     phone: remote?.phone ?? INITIAL_DOCTOR_PROFILE.phone,

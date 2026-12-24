@@ -16,6 +16,7 @@ export interface RawUserRecord {
   role?: string
   name?: string
   image?: string
+  intro?: string
   gender?: string
   phone?: string
   email?: string

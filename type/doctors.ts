@@ -19,6 +19,7 @@ export interface DoctorDirectoryItem {
   role?: string
   name: string
   image?: string
+  intro?: string
   gender?: string
   phone?: string
   email?: string

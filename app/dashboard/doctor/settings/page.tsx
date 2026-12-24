@@ -21,11 +21,20 @@ export default async function DoctorSettingsPage() {
   const initialSettings: DoctorAppointmentSettings = {
     defaultDurationMinutes: merged.defaultDurationMinutes,
     followUpDurationMinutes: merged.followUpDurationMinutes,
+    followUpEligibilityDays: merged.followUpEligibilityDays ?? "",
+    followUpInstructions: merged.followUpInstructions ?? "",
     bufferBeforeMinutes: merged.bufferBeforeMinutes,
     bufferAfterMinutes: merged.bufferAfterMinutes,
     consultationMode: merged.consultationMode,
     onlinePrice: merged.onlinePrice ?? "",
-    hospitals: Array.isArray(merged.hospitals) ? merged.hospitals : [],
+    onlineFollowUpPrice: merged.onlineFollowUpPrice ?? "",
+    hospitals: Array.isArray(merged.hospitals)
+      ? merged.hospitals.map((hospital) => ({
+          ...hospital,
+          location: hospital.location ?? "",
+          followUpPrice: hospital.followUpPrice ?? "",
+        }))
+      : [],
     enforceDailyCap: merged.enforceDailyCap,
     maxAppointmentsPerDay: merged.maxAppointmentsPerDay,
     maxAppointmentsPerSlot: merged.maxAppointmentsPerSlot,

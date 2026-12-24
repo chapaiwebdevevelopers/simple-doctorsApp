@@ -18,10 +18,16 @@ export const getDoctorSettings =
         `/doctor/settings?userId=${encodeURIComponent(session.user.id)}`
       )) as
         | Partial<DoctorAppointmentSettings>
-        | { data?: Partial<DoctorAppointmentSettings> }
+        | {
+            data?: Partial<DoctorAppointmentSettings>
+            settings?: Partial<DoctorAppointmentSettings>
+          }
         | null
 
       if (!response) return null
+      if ("settings" in response && response.settings) {
+        return response.settings
+      }
       if ("data" in response && response.data) {
         return response.data
       }

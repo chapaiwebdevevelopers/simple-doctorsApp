@@ -266,6 +266,7 @@ export default function DoctorSettingsForm({
       location: "",
       chamber: "",
       price: "",
+      followUpPrice: "",
     }
     setSettings((prev) => ({
       ...prev,
@@ -544,9 +545,43 @@ export default function DoctorSettingsForm({
 
           {/* 2. Hospitals & Chambers */}
           <SectionCard {...DOCTOR_SETTINGS_SECTIONS[1]}>
-            {/* Single Doctor-Level Online Price */}
+            {/* Follow-up Eligibility & Instructions */}
+            <div className="grid gap-4 sm:grid-cols-2">
+              <NumberField
+                id="followUpEligibilityDays"
+                label="Follow-up Eligibility"
+                value={settings.followUpEligibilityDays}
+                min={0}
+                placeholder="e.g. 14"
+                suffix="days"
+                onChange={(value) =>
+                  handleFieldChange("followUpEligibilityDays", value)
+                }
+              />
+
+              <div className="space-y-1.5 sm:col-span-2">
+                <label
+                  htmlFor="followUpInstructions"
+                  className="block text-xs font-semibold text-heading"
+                >
+                  Follow-up Instructions
+                </label>
+                <textarea
+                  id="followUpInstructions"
+                  rows={2}
+                  value={settings.followUpInstructions}
+                  onChange={(e) =>
+                    handleFieldChange("followUpInstructions", e.target.value)
+                  }
+                  placeholder="Explain when follow-up fees apply and what patients should bring (e.g. previous prescription or reports)..."
+                  className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-heading outline-none transition-colors placeholder:text-caption focus:border-brand focus:ring-3 focus:ring-brand/15"
+                />
+              </div>
+            </div>
+
+            {/* Single Doctor-Level Online Prices */}
             <div className="rounded-xl border border-brand-border/70 bg-brand-soft/40 p-4">
-              <div className="max-w-xs">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <NumberField
                   id="onlinePrice"
                   label="Online Consultation Price"
@@ -556,10 +591,21 @@ export default function DoctorSettingsForm({
                   suffix="video"
                   onChange={(value) => handleFieldChange("onlinePrice", value)}
                 />
+                <NumberField
+                  id="onlineFollowUpPrice"
+                  label="Online Follow-up Visit Price"
+                  value={settings.onlineFollowUpPrice}
+                  min={0}
+                  placeholder="e.g. 400"
+                  suffix="follow-up"
+                  onChange={(value) =>
+                    handleFieldChange("onlineFollowUpPrice", value)
+                  }
+                />
               </div>
-              <p className="mt-1.5 text-xs text-body">
-                Single fee applied to all online/video consultations regardless
-                of hospital.
+              <p className="mt-2 text-xs text-body">
+                Single fees applied to all online/video consultations and online
+                follow-up visits regardless of hospital.
               </p>
             </div>
 
@@ -676,6 +722,22 @@ export default function DoctorSettingsForm({
                         suffix="visit"
                         onChange={(value) =>
                           handleUpdateHospital(hospital.id, "price", value)
+                        }
+                      />
+
+                      <NumberField
+                        id={`hospital-followup-price-${hospital.id}`}
+                        label="Follow-up Visit Price"
+                        value={hospital.followUpPrice ?? ""}
+                        min={0}
+                        placeholder="e.g. 500"
+                        suffix="follow-up"
+                        onChange={(value) =>
+                          handleUpdateHospital(
+                            hospital.id,
+                            "followUpPrice",
+                            value
+                          )
                         }
                       />
                     </div>

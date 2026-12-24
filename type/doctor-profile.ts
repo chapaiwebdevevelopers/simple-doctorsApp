@@ -43,6 +43,7 @@ export interface DoctorProfileData {
   // Personal Information
   name: string
   image: string
+  intro: string
   dateOfBirth: string
   gender: Gender
   phone: string

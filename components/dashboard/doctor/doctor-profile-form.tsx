@@ -73,6 +73,7 @@ function normalizeProfile(
   return {
     name: remote.name ?? fallback.name,
     image: remote.image ?? fallback.image,
+    intro: remote.intro ?? fallback.intro,
     dateOfBirth: remote.dateOfBirth ?? fallback.dateOfBirth,
     gender: remote.gender ?? fallback.gender,
     phone: remote.phone ?? fallback.phone,
@@ -109,6 +110,7 @@ function calculateCompletion(profile: DoctorProfileData) {
   const checks = [
     Boolean(profile.name.trim()),
     Boolean(profile.image.trim()),
+    Boolean(profile.intro.trim()),
     Boolean(profile.dateOfBirth.trim()),
     Boolean(profile.gender),
     Boolean(profile.phone.trim()),
@@ -728,6 +730,23 @@ export default function DoctorProfileForm({
                   value={profile.address}
                   onChange={(e) => handleFieldChange("address", e.target.value)}
                   placeholder="Street, city, postal code"
+                  className="w-full rounded-lg border border-border bg-surface px-3.5 py-2.5 text-sm text-heading outline-none placeholder:text-caption focus:border-brand focus:ring-3 focus:ring-brand/15"
+                />
+              </div>
+
+              <div className="space-y-1.5 sm:col-span-2">
+                <label
+                  htmlFor="profile-intro"
+                  className="block text-xs font-semibold text-heading"
+                >
+                  Intro
+                </label>
+                <textarea
+                  id="profile-intro"
+                  rows={3}
+                  value={profile.intro}
+                  onChange={(e) => handleFieldChange("intro", e.target.value)}
+                  placeholder="Write a short introduction about yourself, your approach to care, and areas of focus..."
                   className="w-full rounded-lg border border-border bg-surface px-3.5 py-2.5 text-sm text-heading outline-none placeholder:text-caption focus:border-brand focus:ring-3 focus:ring-brand/15"
                 />
               </div>

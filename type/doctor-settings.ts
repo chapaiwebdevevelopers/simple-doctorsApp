@@ -20,6 +20,7 @@ export interface DoctorHospital {
   location: string
   chamber: string
   price: number | ""
+  followUpPrice?: number | ""
 }
 
 export interface SelectOption<T extends string | number = string> {
@@ -38,10 +39,13 @@ export interface DoctorAppointmentSettings {
   // Duration & buffer
   defaultDurationMinutes: number
   followUpDurationMinutes: number
+  followUpEligibilityDays: number | ""
+  followUpInstructions: string
   bufferBeforeMinutes: number
   bufferAfterMinutes: number
   consultationMode: ConsultationMode
   onlinePrice: number | ""
+  onlineFollowUpPrice: number | ""
   hospitals: DoctorHospital[]
 
   // Booking limits

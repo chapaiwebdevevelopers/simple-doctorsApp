@@ -10,6 +10,7 @@ export const INITIAL_DOCTOR_PROFILE: DoctorProfileData = {
   // Personal Information
   name: "",
   image: "",
+  intro: "",
   dateOfBirth: "",
   gender: "",
   phone: "",

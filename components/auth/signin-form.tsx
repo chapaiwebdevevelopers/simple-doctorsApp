@@ -57,14 +57,22 @@ export default function SignInForm() {
     }))
   }
 
+  function getSafeCallbackUrl() {
+    if (typeof window === "undefined") return null
+    const raw = new URLSearchParams(window.location.search).get("callbackUrl")
+    if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return null
+    return raw
+  }
+
   async function handleGoogleSignIn() {
     setError("")
 
     try {
-      // Redirect through /dashboard so the server routes to the user's saved role dashboard
+      const callbackUrl = getSafeCallbackUrl() ?? AUTH_ROUTES.dashboard
+      // Redirect back to requested internal page or /dashboard by default
       const { error: googleError } = await signIn.social({
         provider: "google",
-        callbackURL: AUTH_ROUTES.dashboard,
+        callbackURL: callbackUrl,
       })
 
       if (googleError) {
@@ -92,10 +100,12 @@ export default function SignInForm() {
       }
 
       const role = data?.user?.role
+      const callbackUrl = getSafeCallbackUrl()
       const redirectTo =
-        role === "patient" || role === "doctor" || role === "admin"
+        callbackUrl ??
+        (role === "patient" || role === "doctor" || role === "admin"
           ? ROLE_DASHBOARD_ROUTES[role]
-          : ROLE_DASHBOARD_ROUTES[DEFAULT_USER_ROLE]
+          : ROLE_DASHBOARD_ROUTES[DEFAULT_USER_ROLE])
 
       router.push(redirectTo)
       router.refresh()
