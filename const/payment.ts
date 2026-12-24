@@ -14,5 +14,5 @@ export const PAYMENT_VISIT_TYPE_LABELS: Record<PaymentVisitType, string> = {
 export const DEFAULT_ONLINE_MEETING_APP = "Zoom / Google Meet"
 
 export const PAYMENT_ENDPOINTS = {
-  createCheckoutSession: "/payments/create-checkout-session",
+  createCheckoutSession: "/api/payments/create-checkout-session",
 } as const

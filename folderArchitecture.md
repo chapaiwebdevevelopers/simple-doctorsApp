@@ -59,7 +59,8 @@ doctorsapp/
 | `const/requiredmethod.ts` | Untracked (new) | Exports `ALLMETHODS = ["GET", "POST", "PUT", "DELETE", "PATCH"] as const` as the single source of truth for HTTP methods. |
 | `type/method.ts` | Untracked (new) | Derives `export type ALLOWEDMETHODS = (typeof ALLMETHODS)[number]` from `const/requiredmethod.ts`. |
 | `lib/api/defaultserver.tsx` | Untracked (new) | Exports `server` from `process.env.NEXT_PUBLIC_SERVER_URL` with fallback `"http://localhost:5000"`. |
-| `lib/api/token.ts` | Untracked (new) | Exports `getSession()` (via Better Auth `auth.api.getSession` + `next/headers`), `getToken()` (redirects to `"/unauthorized"` if missing), and `authFetch(api, options)`. |
+| `lib/api/token.ts` | Untracked (new) | Exports `getSession()` (via Better Auth `auth.api.getSession` + `next/headers`), `getJwtToken()` (redirects to `"/unauthorized"` if missing), and `authFetch(api, options)`. |
+| `lib/jwt.ts` | Untracked (new) | Signs short-lived HS256 JWTs from server-side session claims using `JWT_SECRET`, `JWT_ISSUER`, and `JWT_AUDIENCE`. |
 | `lib/api/actions/actionmethod.ts` | Untracked (new) | Generic `actionMethod<TData, TResponse>(method, api, data?)` helper. Strips leading slashes from `api`, joins with `server`, attaches JSON `Content-Type` and stringified `body` for non-`GET` requests with `data`, and delegates to `authFetch`. |
 | `lib/api/actions/doctor/settings.ts` | Untracked (empty) | Placeholder for doctor settings API action functions. |
 | `lib/api/public/` | Untracked (empty) | Folder reserved for public API helpers that do not require auth tokens. |
@@ -105,7 +106,7 @@ Latest commit before these changes: **`de0deac`** (*Added dashboard layout and d
 
 ### Things to Watch Out For
 - **Server-only helper:** `lib/api/token.ts` imports `headers` from `next/headers`, so `authFetch` and `actionMethod` can only run on the server (Server Components, Route Handlers, or `"use server"` actions) — not directly inside `"use client"` components like `doctor-settings-form.tsx`.
-- **Auth header commented out:** In `lib/api/token.ts`, `authorization: \`Bearer ${token}\`` is currently commented out. Uncomment it when your backend starts verifying the Bearer token.
-- **Missing redirect page check:** `getToken()` calls `redirect("/unauthorized")` when no session/token exists — make sure `app/unauthorized/page.tsx` exists before relying on it.
+- **JWT bearer auth:** `lib/api/token.ts` signs a short-lived HS256 JWT from the Better Auth session and sends it as `Authorization: Bearer <token>` to the external backend. The backend must verify the same `JWT_SECRET`, issuer, and audience.
+- **Missing redirect page check:** `getJwtToken()` calls `redirect("/unauthorized")` when no session exists — make sure `app/unauthorized/page.tsx` exists before relying on it.
 - **Extension note:** `lib/api/defaultserver.tsx` has no JSX, so `.ts` is more idiomatic (though `.tsx` works fine).
 - **Empty placeholders:** `lib/api/actions/doctor/settings.ts` and `lib/api/public/` are currently empty and ready to be implemented.

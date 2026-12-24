@@ -8,6 +8,7 @@ export type PaymentVisitType =
 
 export interface PaymentCheckoutSummary {
   status: AppointmentStatus
+  bookingId?: string
   doctorId: string
   date: string
   slot: string

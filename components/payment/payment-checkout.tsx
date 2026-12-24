@@ -124,34 +124,24 @@ export default function PaymentCheckout({
         cancelUrl: `${origin}${currentPaymentPath}`,
       }
 
-      // TODO: Implement this endpoint on your Express backend:
-      // POST `${server}${PAYMENT_ENDPOINTS.createCheckoutSession}`
-      // 1. Verify authenticated user & role (patient or admin).
-      // 2. Re-fetch doctor settings/schedule prices on the server (never trust URL fees).
-      // 3. Re-verify follow-up eligibility if `payload.isFollowUp` is true.
-      // 4. Create the appointment record with status: "pending".
-      // 5. Create a Stripe Checkout Session and return `{ url: session.url }`.
-      // 6. On Stripe webhook (`checkout.session.completed`), update status to "paid".
-      //
-      // Example:
-      // const response = await fetch(`${server}${PAYMENT_ENDPOINTS.createCheckoutSession}`, {
-      //   method: "POST",
-      //   headers: { "Content-Type": "application/json" },
-      //   body: JSON.stringify(payload),
-      // })
-      // if (!response.ok) throw new Error("Failed to start Stripe checkout.")
-      // const data = (await response.json()) as { url?: string }
-      // if (!data.url) throw new Error("Missing Stripe checkout URL.")
-      // window.location.href = data.url
+      const response = await fetch(PAYMENT_ENDPOINTS.createCheckoutSession, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      })
+      const data = (await response.json()) as {
+        url?: string
+        error?: string
+      }
 
-      console.log(
-        `Stripe Checkout payload for ${PAYMENT_ENDPOINTS.createCheckoutSession}:`,
-        payload
-      )
+      if (!response.ok) {
+        throw new Error(data.error ?? "Failed to start Stripe checkout.")
+      }
+      if (!data.url) {
+        throw new Error("Missing Stripe checkout URL.")
+      }
 
-      toast.info(
-        "Stripe backend endpoint is not connected yet. Payment payload logged to console."
-      )
+      window.location.href = data.url
     } catch (error) {
       toast.error(
         error instanceof Error

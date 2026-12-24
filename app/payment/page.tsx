@@ -103,6 +103,7 @@ export default async function PaymentPage({
 
   const summary: PaymentCheckoutSummary = {
     status,
+    bookingId: pickFirst(params.bookingId) || undefined,
     doctorId,
     date,
     slot,

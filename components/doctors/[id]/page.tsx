@@ -457,6 +457,9 @@ export default function DoctorBookingPage({
         platformFee: String(payload.platformFee),
         total: String(payload.totalAmount),
       })
+      if (pendingBooking.acknowledged && pendingBooking.insertedId) {
+        params.set("bookingId", pendingBooking.insertedId)
+      }
       if (payload.isFollowUp) {
         params.set("isFollowUp", "true")
         if (payload.previousVisitDate) {
