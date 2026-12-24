@@ -7,6 +7,7 @@ import DoctorProfileForm from "@/components/dashboard/doctor/doctor-profile-form
 import { getDoctorProfile } from "@/lib/api/actions/doctor/profile"
 import { getSession } from "@/lib/api/token"
 
+// render a route dynamically on every request instead of using static rendering or cached route output.
 export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
@@ -14,6 +15,8 @@ export const metadata: Metadata = {
   description:
     "Manage personal details, credentials, experience, verification documents, and account privacy.",
 }
+// Combination Data that Try take data from API and if not then take from Session  and If not session
+// if not session then take from INITIAL_DOCTOR_PROFILE from static which is empty or default value  (  )
 
 function buildInitialProfile(
   remote: Partial<DoctorProfileData> | null,

@@ -5,14 +5,16 @@ import { server } from "../defaultserver"
 export type DoctorsApiResponse =
   | RawUserRecord[]
   | {
-      data?: RawUserRecord[]
-      doctors?: RawUserRecord[]
-      users?: RawUserRecord[]
-      result?: RawUserRecord[]
-      total?: number
-      count?: number
-    }
+    data?: RawUserRecord[]
+    doctors?: RawUserRecord[]
+    users?: RawUserRecord[]
+    result?: RawUserRecord[]
+    total?: number
+    count?: number
+  }
 
+
+  // Normalize the Data comes from API
 export function normalizeDoctorRes(json: DoctorsApiResponse): {
   doctors: DoctorDirectoryItem[]
   totalCount: number
@@ -28,7 +30,9 @@ export function normalizeDoctorRes(json: DoctorsApiResponse): {
           : Array.isArray(json?.result)
             ? json.result
             : []
+  // console.log("Rawlist Data:", rawList)
 
+// frontend safety to check data is Doctor Role 
   const doctors: DoctorDirectoryItem[] = rawList
     .filter((user) => !user.role || user.role.toLowerCase() === "doctor")
     .map((user, index) => {
@@ -71,7 +75,9 @@ export function normalizeDoctorRes(json: DoctorsApiResponse): {
         availabilityTone: user.availabilityTone ?? "muted",
       }
     })
+    console.log("Doctors from FindDoctors.ts",doctors)
 
+    // Checking Total number of Doctor 
   const totalCount =
     !Array.isArray(json) && typeof json?.total === "number"
       ? json.total
@@ -82,6 +88,9 @@ export function normalizeDoctorRes(json: DoctorsApiResponse): {
   return { doctors, totalCount }
 }
 
+
+
+// Common Get method By sending API url
 export const getMethod = async <TResponse = unknown>(
   url: string
 ): Promise<TResponse> => {

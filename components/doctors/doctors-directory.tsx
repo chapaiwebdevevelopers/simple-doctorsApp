@@ -81,7 +81,7 @@ export default function DoctorsDirectory({
     gradient: string
   } | null>(null)
 
-  // Frontend safety check: only render users whose role is "doctor"
+  // Frontend safety check: only render users whose role is "doctor" and also protect doctor role from backend
   const doctorOnlyList = React.useMemo(
     () =>
       doctorList.filter(
@@ -120,7 +120,7 @@ export default function DoctorsDirectory({
     setIsLoading(true)
     try {
       const doctorRes = await findDoctors<DoctorsApiResponse>(query)
-      console.log("doctorRes", doctorRes)
+      // console.log("doctorRes", doctorRes)
       const { doctors: nextDoctors, totalCount: nextTotal } =
         normalizeDoctorRes(doctorRes)
       setDoctorList(nextDoctors)
@@ -362,6 +362,7 @@ export default function DoctorsDirectory({
               {doctorOnlyList.map((doctor, index) => {
                 const gradient =
                   AVATAR_GRADIENTS[index % AVATAR_GRADIENTS.length]
+                  
                 const rating =
                   typeof doctor.rating === "number" ? doctor.rating : null
                 const tone = doctor.availabilityTone ?? "muted"
@@ -498,10 +499,10 @@ export default function DoctorsDirectory({
 
                         {/* Structured Metadata Rows */}
                         {degreeLine ||
-                        roleLine ||
-                        (doctor.experienceYears !== "" &&
-                          doctor.experienceYears !== undefined) ||
-                        doctor.languages ? (
+                          roleLine ||
+                          (doctor.experienceYears !== "" &&
+                            doctor.experienceYears !== undefined) ||
+                          doctor.languages ? (
                           <div className="space-y-1.5 text-xs text-body">
                             {degreeLine ? (
                               <p className="flex items-start gap-2">
@@ -521,13 +522,13 @@ export default function DoctorsDirectory({
 
                             {(doctor.experienceYears !== "" &&
                               doctor.experienceYears !== undefined) ||
-                            doctor.languages ? (
+                              doctor.languages ? (
                               <p className="flex items-center gap-2">
                                 <Briefcase className="size-3.5 shrink-0 text-brand/80" />
                                 <span className="truncate">
                                   {[
                                     doctor.experienceYears !== "" &&
-                                    doctor.experienceYears !== undefined
+                                      doctor.experienceYears !== undefined
                                       ? `${doctor.experienceYears} yrs experience`
                                       : "",
                                     doctor.languages ?? "",

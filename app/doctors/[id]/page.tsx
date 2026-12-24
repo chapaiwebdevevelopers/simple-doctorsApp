@@ -17,6 +17,10 @@ export default async function DoctorDetailsRoute({
   params: Promise<{ id: string }>
 }) {
   const { id } = await params
+  // take Doctor Data ,  Settings Data and Schedule Data by sending Doctor ID which comes from the URL
+
+  // const services = await getDoctorBookingData(id)
+  // console.log(services, "SERVICES")
   const { doctor, settings, schedule } = await getDoctorBookingData(id)
 
   if (!doctor) {

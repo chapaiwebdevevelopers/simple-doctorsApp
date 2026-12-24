@@ -57,6 +57,9 @@ function formatDateRange(
   return `${start} – ${end}`
 }
 
+
+// Doctors Details modal  here key Logic and ESC to close modal logic, if not doctor then empty modal.
+//  the modal also protect doctor role from backend.
 export default function DoctorDetailsModal({
   doctor,
   gradient = "linear-gradient(135deg, #0ea5a0, #0bcbc5)",

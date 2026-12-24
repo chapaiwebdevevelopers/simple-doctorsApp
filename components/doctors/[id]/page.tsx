@@ -37,61 +37,27 @@ import type {
 import type { DoctorDirectoryItem } from "@/type/doctors"
 import { useSession } from "@/lib/auth-client"
 import { cn } from "@/lib/utils"
+import { ComputedSlot, DoctorBookingPageProps, PendingBookingPayload, VisitType } from "@/type/public/pendingorder"
+import { PaymentVisitType } from "@/type/payment"
+import { createPendingBooking } from "@/lib/api/actions/public/pendingorder"
 
-type VisitType = "in_person" | "video" | "follow_up" | "online_follow_up"
-
-interface ComputedSlot {
-  time: string
-  endTime: string
-  status: "open" | "closed"
-  hospitalId?: string
-  hospitalName: string
-  location: string
-  chamber: string
-  price: number | ""
-  followUpPrice: number | ""
-}
-
-export interface PendingBookingPayload {
-  doctorId: string
-  doctorName: string
-  patientId: string
-  patientRole: "patient" | "admin"
-  date: string
-  slot: string
-  endTime: string
-  visitType: VisitType
-  isFollowUp: boolean
-  previousVisitDate?: string
-  followUpEligibilityDays?: number | null
-  followUpEligible?: boolean
-  hospitalId?: string
-  hospitalName?: string
-  chamber?: string
-  reason: string
-  consultationFee: number
-  platformFee: number
-  totalAmount: number
-  status: AppointmentStatus
-}
-
-export interface DoctorBookingPageProps {
-  doctor: DoctorDirectoryItem
-  settings: Partial<DoctorAppointmentSettings> | null
-  schedule: Partial<DoctorSchedulePayload> | null
-  todayIso: string
-}
 
 const PLATFORM_FEE = 5
-
+/**
+ * Checking name initials function
+ * replace Dr with space
+ * ^	Start of string      dr	Match the letters dr    \.?	Optional dot    
+ * - \s+	One or more spaces    i	Case-insensitive
+ */
 function getInitials(name: string) {
   const parts = name
     .replace(/^dr\.?\s+/i, "")
     .trim()
     .split(/\s+/)
     .filter(Boolean)
-
+  // If not Name then write DR
   if (parts.length === 0) return "DR"
+  // if Two parts then take the first two letters of each part
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
   return `${parts[0][0]}${parts[1][0]}`.toUpperCase()
 }
@@ -217,7 +183,7 @@ export default function DoctorBookingPage({
     settings?.followUpDurationMinutes ?? defaultDurationMinutes
   const followUpEligibilityDays =
     settings?.followUpEligibilityDays !== "" &&
-    settings?.followUpEligibilityDays !== undefined
+      settings?.followUpEligibilityDays !== undefined
       ? Number(settings.followUpEligibilityDays)
       : null
   const followUpInstructions = settings?.followUpInstructions?.trim() ?? ""
@@ -234,7 +200,7 @@ export default function DoctorBookingPage({
         : null
   const onlineFollowUpPrice =
     settings?.onlineFollowUpPrice !== "" &&
-    settings?.onlineFollowUpPrice !== undefined
+      settings?.onlineFollowUpPrice !== undefined
       ? Number(settings.onlineFollowUpPrice)
       : null
   const allowOnline =
@@ -243,7 +209,7 @@ export default function DoctorBookingPage({
 
   const [selectedDate, setSelectedDate] = React.useState(todayIso)
   const [selectedSlotTime, setSelectedSlotTime] = React.useState<string>("")
-  const [visitType, setVisitType] = React.useState<VisitType>(
+  const [visitType, setVisitType] = React.useState<PaymentVisitType>(
     settings?.consultationMode === "video" ? "video" : "in_person"
   )
   const [previousVisitDate, setPreviousVisitDate] = React.useState("")
@@ -350,7 +316,7 @@ export default function DoctorBookingPage({
         : 0
   const fallbackFollowUpFee =
     primaryHospital?.followUpPrice !== "" &&
-    primaryHospital?.followUpPrice !== undefined
+      primaryHospital?.followUpPrice !== undefined
       ? Number(primaryHospital.followUpPrice)
       : null
 
@@ -420,7 +386,7 @@ export default function DoctorBookingPage({
     // 2. Allow only patient or admin role
     const role = session.user.role
     if (role !== "patient" && role !== "admin") {
-      toast.error("Only patients or admins can book appointments.")
+      toast.error("Only patients can book appointments.")
       return
     }
 
@@ -447,9 +413,7 @@ export default function DoctorBookingPage({
     try {
       const payload: PendingBookingPayload = {
         doctorId: doctor.id,
-        doctorName: doctor.name,
         patientId: session.user.id,
-        patientRole: role,
         date: selectedDate,
         slot: activeSlot.time,
         endTime: formatMinutes(
@@ -464,21 +428,27 @@ export default function DoctorBookingPage({
         followUpEligible: isFollowUpVisit ? true : undefined,
         hospitalId: activeSlot.hospitalId,
         hospitalName: activeSlot.hospitalName || primaryHospital?.name,
+        hospitalLocation: activeSlot.location || primaryHospital?.location,
         chamber: activeSlot.chamber || primaryHospital?.chamber,
         reason: reason.trim(),
         consultationFee,
         platformFee: PLATFORM_FEE,
         totalAmount,
         status: APPOINTMENT_STATUS.PENDING,
+        instruction: settings?.bookingInstructions ?? "",
       }
-
+      const pendingBooking = await createPendingBooking(payload) as {acknowledged:boolean,insertedId:string}
       // TODO: On your backend (POST /bookings), re-verify the patient's last
       // completed visit date against `followUpEligibilityDays` before saving
       // the appointment with status: "pending".
+      console.log("Pending booking :", pendingBooking)
       console.log("Pending booking payload:", payload)
-
+      if(pendingBooking.acknowledged){
+        toast.success("Your booking is created successfully.");
+      }
       const params = new URLSearchParams({
         status: payload.status,
+        userId: payload.patientId,
         doctorId: payload.doctorId,
         date: payload.date,
         slot: payload.slot,
@@ -495,6 +465,7 @@ export default function DoctorBookingPage({
       }
       if (payload.hospitalId) params.set("hospitalId", payload.hospitalId)
       if (payload.hospitalName) params.set("hospital", payload.hospitalName)
+      if (payload.chamber) params.set("room", payload.chamber)
       if (payload.reason) params.set("reason", payload.reason)
 
       router.push(`/payment?${params.toString()}`)
@@ -592,7 +563,7 @@ export default function DoctorBookingPage({
                       </span>
                     ) : null}
                     {doctor.experienceYears !== "" &&
-                    doctor.experienceYears !== undefined ? (
+                      doctor.experienceYears !== undefined ? (
                       <span className="rounded-full border border-info/25 bg-info-soft px-2.5 py-0.5 text-xs font-semibold text-info">
                         {doctor.experienceYears} years experience
                       </span>
@@ -662,10 +633,10 @@ export default function DoctorBookingPage({
 
             {/* Hospitals & Chambers from Settings */}
             {hospitals.length > 0 ||
-            onlinePrice !== null ||
-            onlineFollowUpPrice !== null ||
-            followUpEligibilityDays !== null ||
-            followUpInstructions ? (
+              onlinePrice !== null ||
+              onlineFollowUpPrice !== null ||
+              followUpEligibilityDays !== null ||
+              followUpInstructions ? (
               <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-card">
                 <div className="flex items-center gap-2 border-b border-border px-5 py-4">
                   <Building2 className="size-4 text-brand" />
@@ -731,14 +702,14 @@ export default function DoctorBookingPage({
                               {hospital.name || "Hospital"}
                             </p>
                             {hospital.price !== "" &&
-                            hospital.price !== undefined ? (
+                              hospital.price !== undefined ? (
                               <span className="rounded-full bg-surface px-2.5 py-0.5 font-number text-xs font-bold text-brand shadow-xs">
                                 ${formatFee(hospital.price)}
                               </span>
                             ) : null}
                           </div>
                           {hospital.followUpPrice !== "" &&
-                          hospital.followUpPrice !== undefined ? (
+                            hospital.followUpPrice !== undefined ? (
                             <p className="mt-1 text-xs font-medium text-brand">
                               Follow-up:{" "}
                               <span className="font-number font-bold">
@@ -831,8 +802,8 @@ export default function DoctorBookingPage({
                 ) : null}
 
                 {!doctor.intro?.trim() &&
-                !doctor.achievements &&
-                experiences.length === 0 ? (
+                  !doctor.achievements &&
+                  experiences.length === 0 ? (
                   <p className="text-caption">
                     No bio, achievements, or experience details added yet.
                   </p>
@@ -1079,7 +1050,7 @@ export default function DoctorBookingPage({
                   ) : null}
                 </select>
                 {isOnlineVisit &&
-                (onlineFollowUpPrice !== null || onlinePrice !== null) ? (
+                  (onlineFollowUpPrice !== null || onlinePrice !== null) ? (
                   <p className="flex items-center gap-1.5 text-[11px] font-medium text-brand">
                     <Video className="size-3.5" />
                     {visitType === "online_follow_up"
@@ -1119,7 +1090,7 @@ export default function DoctorBookingPage({
                       followUpEligibilityStatus.state === "eligible"
                         ? "border border-success/25 bg-success-soft text-success"
                         : followUpEligibilityStatus.state === "expired" ||
-                            followUpEligibilityStatus.state === "invalid_date"
+                          followUpEligibilityStatus.state === "invalid_date"
                           ? "border border-danger/25 bg-danger-soft text-danger"
                           : "border border-warning/25 bg-warning-soft text-warning"
                     )}
