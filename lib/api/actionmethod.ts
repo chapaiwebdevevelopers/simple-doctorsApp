@@ -1,6 +1,6 @@
 import { ALLOWEDMETHODS } from "@/type/method"
-import { server } from "../defaultserver"
-import { authFetch } from "../token"
+import { server } from "./defaultserver"
+import { authFetch } from "./token"
 
 export const actionMethod = async <TData = unknown, TResponse = unknown>(
   method: ALLOWEDMETHODS,
@@ -8,7 +8,7 @@ export const actionMethod = async <TData = unknown, TResponse = unknown>(
   data?: TData
 ): Promise<TResponse> => {
   const path = api.replace(/^\/+/, "")
-  
+
   const hasBody = method !== "GET" && data !== undefined
   return await authFetch(`${server}/${path}`, {
     method,

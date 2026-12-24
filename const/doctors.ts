@@ -4,7 +4,7 @@ import type {
   DoctorSortOption,
 } from "@/type/doctors"
 
-export const DOCTORS_API_PATH = "/user"
+export const DOCTORS_API_PATH = "/doctors"
 
 export const DOCTORS_PER_PAGE = 6
 
@@ -20,19 +20,19 @@ export const AVAILABILITY_OPTIONS: readonly {
   value: DoctorAvailabilityFilter
   label: string
 }[] = [
-  { value: "any", label: "Any time" },
-  { value: "today", label: "Available today" },
-  { value: "week", label: "This week" },
-]
+    { value: "any", label: "Any time" },
+    { value: "today", label: "Available today" },
+    { value: "week", label: "This week" },
+  ]
 
 export const SORT_OPTIONS: readonly {
   value: DoctorSortOption
   label: string
 }[] = [
-  { value: "top_rated", label: "Top rated" },
-  { value: "most_reviews", label: "Most reviews" },
-  { value: "price_low", label: "Price: low–high" },
-]
+    { value: "top_rated", label: "Top rated" },
+    { value: "most_reviews", label: "Most reviews" },
+    { value: "price_low", label: "Price: low–high" },
+  ]
 
 export const AVATAR_GRADIENTS: readonly string[] = [
   "linear-gradient(135deg, #0ea5a0, #0bcbc5)",

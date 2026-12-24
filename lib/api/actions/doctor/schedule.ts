@@ -1,7 +1,7 @@
 "use server"
 
 import type { DoctorSchedulePayload } from "@/type/doctor-schedule"
-import { actionMethod } from "../actionmethod"
+import { actionMethod } from "../../actionmethod"
 import { getSession } from "../../token"
 
 export const getDoctorSchedule =

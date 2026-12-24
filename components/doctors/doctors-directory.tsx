@@ -2,8 +2,16 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { LayoutGrid, List, Search, Star } from "lucide-react"
+import {
+  BadgeCheck,
+  Briefcase,
+  Building2,
+  GraduationCap,
+  LayoutGrid,
+  List,
+  Search,
+  Star,
+} from "lucide-react"
 
 import {
   AVAILABILITY_OPTIONS,
@@ -23,6 +31,12 @@ import type {
 } from "@/type/doctors"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import {
+  type DoctorsApiResponse,
+  findDoctors,
+  normalizeDoctorRes,
+} from "@/lib/api/public/findDoctors"
+import DoctorDetailsModal from "@/components/doctors/doctor-details-modal"
 
 interface DoctorsDirectoryProps {
   doctors: DoctorDirectoryItem[]
@@ -54,27 +68,35 @@ export default function DoctorsDirectory({
   totalCount,
   initialFilters,
 }: DoctorsDirectoryProps) {
-  const router = useRouter()
   const [filters, setFilters] =
     React.useState<DoctorQueryFilters>(initialFilters)
+  const [doctorList, setDoctorList] =
+    React.useState<DoctorDirectoryItem[]>(doctors)
+  const [total, setTotal] = React.useState<number>(totalCount)
+  const [isLoading, setIsLoading] = React.useState<boolean>(false)
+  const [errorMessage, setErrorMessage] = React.useState<string>("")
   const [viewMode, setViewMode] = React.useState<DoctorViewMode>("grid")
+  const [selectedDoctor, setSelectedDoctor] = React.useState<{
+    doctor: DoctorDirectoryItem
+    gradient: string
+  } | null>(null)
 
   // Frontend safety check: only render users whose role is "doctor"
   const doctorOnlyList = React.useMemo(
     () =>
-      doctors.filter(
+      doctorList.filter(
         (user) => !user.role || user.role.toLowerCase() === "doctor"
       ),
-    [doctors]
+    [doctorList]
   )
 
-  const totalPages = Math.max(1, Math.ceil(totalCount / DOCTORS_PER_PAGE))
+  const totalPages = Math.max(1, Math.ceil(total / DOCTORS_PER_PAGE))
   const currentPage = Math.min(Math.max(filters.page, 1), totalPages)
   const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1)
 
   function buildQueryString(next: DoctorQueryFilters) {
     const params = new URLSearchParams()
-    if (next.q.trim()) params.set("q", next.q.trim())
+    if (next.q.trim()) params.set("search", next.q.trim())
     if (next.specialty) params.set("specialty", next.specialty)
     if (next.availability !== "any") {
       params.set("availability", next.availability)
@@ -84,13 +106,31 @@ export default function DoctorsDirectory({
     return params.toString()
   }
 
-  function handleApplyFilters(next: DoctorQueryFilters) {
+  async function handleApplyFilters(next: DoctorQueryFilters) {
     setFilters(next)
+    setErrorMessage("")
     const query = buildQueryString(next)
 
-    // TODO: Your backend /user endpoint will receive these exact query params
-    // via app/doctors/page.tsx (e.g. GET /user?role=doctor&q=...&specialty=...)
-    router.push(query ? `/doctors?${query}` : "/doctors")
+    window.history.replaceState(
+      null,
+      "",
+      query ? `/doctors?${query}` : "/doctors"
+    )
+
+    setIsLoading(true)
+    try {
+      const doctorRes = await findDoctors<DoctorsApiResponse>(query)
+      console.log("doctorRes", doctorRes)
+      const { doctors: nextDoctors, totalCount: nextTotal } =
+        normalizeDoctorRes(doctorRes)
+      setDoctorList(nextDoctors)
+      setTotal(nextTotal)
+    } catch (error) {
+      console.error("handleApplyFilters failed:", error)
+      setErrorMessage("Could not load doctors right now. Please try again.")
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   function handleFilterSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -231,9 +271,10 @@ export default function DoctorsDirectory({
 
               <Button
                 type="submit"
-                className="h-10 w-full bg-brand-gradient px-5 text-sm font-semibold text-on-primary shadow-primary hover:opacity-95 sm:w-auto"
+                disabled={isLoading}
+                className="h-10 w-full bg-brand-gradient px-5 text-sm font-semibold text-on-primary shadow-primary hover:opacity-95 disabled:opacity-60 sm:w-auto"
               >
-                {DOCTORS_PAGE_COPY.filterButton}
+                {isLoading ? "Filtering..." : DOCTORS_PAGE_COPY.filterButton}
               </Button>
             </div>
           </form>
@@ -247,9 +288,9 @@ export default function DoctorsDirectory({
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-body">
               <strong className="font-number font-bold text-heading">
-                {totalCount}
+                {total}
               </strong>{" "}
-              {totalCount === 1
+              {total === 1
                 ? DOCTORS_PAGE_COPY.foundSingleLabel
                 : DOCTORS_PAGE_COPY.foundLabel}
             </p>
@@ -284,6 +325,12 @@ export default function DoctorsDirectory({
             </div>
           </div>
 
+          {errorMessage ? (
+            <div className="mb-6 rounded-xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-danger">
+              {errorMessage}
+            </div>
+          ) : null}
+
           {/* Empty State or Cards */}
           {doctorOnlyList.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-border bg-surface px-6 py-14 text-center shadow-card">
@@ -305,6 +352,8 @@ export default function DoctorsDirectory({
           ) : (
             <div
               className={cn(
+                "transition-opacity",
+                isLoading && "pointer-events-none opacity-60",
                 viewMode === "grid"
                   ? "grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
                   : "flex flex-col gap-4"
@@ -315,140 +364,252 @@ export default function DoctorsDirectory({
                   AVATAR_GRADIENTS[index % AVATAR_GRADIENTS.length]
                 const rating =
                   typeof doctor.rating === "number" ? doctor.rating : null
-                const filledStars = rating ? Math.round(rating) : 0
                 const tone = doctor.availabilityTone ?? "muted"
-                const metaParts = [
-                  doctor.experienceYears !== "" &&
-                  doctor.experienceYears !== undefined
-                    ? `${doctor.experienceYears} yrs exp`
-                    : "",
-                  doctor.workplace ?? "",
-                  doctor.languages ?? "",
-                ].filter(Boolean)
+                const isVerified =
+                  doctor.verificationStatus === "verified" ||
+                  Boolean(doctor.bmdcRegistration)
+                const specialtyLine = [doctor.speciality, doctor.subSpeciality]
+                  .filter(Boolean)
+                  .join(" · ")
+                const degreeLine = [doctor.degrees, doctor.qualifications]
+                  .filter(Boolean)
+                  .join(" · ")
+                const roleLine = [
+                  doctor.currentPosition,
+                  doctor.workplace,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")
+                const visibleTags = (doctor.tags ?? []).slice(0, 4)
+                const extraTagCount = Math.max(
+                  0,
+                  (doctor.tags ?? []).length - visibleTags.length
+                )
+                const hasPrice =
+                  doctor.price !== "" && doctor.price !== undefined
+                const isGrid = viewMode === "grid"
 
                 return (
                   <article
                     key={doctor.id}
                     className={cn(
-                      "flex overflow-hidden rounded-2xl border border-border bg-surface shadow-card transition-shadow hover:shadow-md",
-                      viewMode === "grid"
-                        ? "flex-col"
-                        : "flex-col sm:flex-row sm:items-center sm:justify-between"
+                      "group flex overflow-hidden rounded-2xl border border-border bg-surface shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-border/80 hover:shadow-lg",
+                      isGrid ? "flex-col" : "flex-col sm:flex-row"
                     )}
                   >
-                    <div className="flex-1 p-5">
-                      <div className="flex items-start gap-4">
-                        <div
-                          className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full text-base font-bold text-on-primary shadow-avatar"
-                          style={
-                            doctor.image
-                              ? undefined
-                              : { backgroundImage: gradient }
-                          }
-                        >
-                          {doctor.image ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              src={doctor.image}
-                              alt={doctor.name}
-                              className="size-full object-cover"
-                            />
-                          ) : (
-                            getInitials(doctor.name)
-                          )}
-                        </div>
-
-                        <div className="min-w-0 flex-1">
-                          <h3 className="truncate font-heading text-lg font-bold text-heading">
-                            {doctor.name}
-                          </h3>
-                          <p className="truncate text-sm font-medium text-brand">
-                            {doctor.speciality || "Specialist"}
-                          </p>
-                          {rating !== null ? (
-                            <div className="mt-1 flex items-center gap-1 text-xs">
-                              <span
-                                className="inline-flex items-center gap-0.5 text-warning"
-                                aria-label={`Rated ${rating} out of 5`}
-                              >
-                                {Array.from({ length: 5 }, (_, i) => (
-                                  <Star
-                                    key={i}
-                                    className={cn(
-                                      "size-3.5",
-                                      i < filledStars
-                                        ? "fill-current"
-                                        : "text-border"
-                                    )}
-                                  />
-                                ))}
-                              </span>
-                              <span className="font-number text-caption">
-                                ({rating.toFixed(1)})
-                              </span>
-                            </div>
+                    {/* Hero Image Banner */}
+                    <div
+                      className={cn(
+                        "relative shrink-0 overflow-hidden bg-surface-subtle",
+                        isGrid
+                          ? "aspect-[4/3] w-full"
+                          : "aspect-[4/3] w-full sm:aspect-auto sm:w-52 md:w-60"
+                      )}
+                      style={
+                        doctor.image
+                          ? undefined
+                          : { backgroundImage: gradient }
+                      }
+                    >
+                      {doctor.image ? (
+                        <>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={doctor.image}
+                            alt={doctor.name}
+                            className="size-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"
+                          />
+                          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
+                        </>
+                      ) : (
+                        <div className="flex size-full flex-col items-center justify-center gap-2 text-on-primary">
+                          <div className="flex size-20 items-center justify-center rounded-2xl border border-white/25 bg-white/15 font-heading text-2xl font-extrabold tracking-tight backdrop-blur-sm">
+                            {getInitials(doctor.name)}
+                          </div>
+                          {doctor.speciality ? (
+                            <span className="max-w-[85%] truncate rounded-full bg-black/20 px-2.5 py-0.5 text-[11px] font-medium text-white/95 backdrop-blur-sm">
+                              {doctor.speciality}
+                            </span>
                           ) : null}
                         </div>
-                      </div>
+                      )}
 
-                      {metaParts.length > 0 ? (
-                        <p className="mt-3 text-sm text-body">
-                          {metaParts.join(" · ")}
-                        </p>
-                      ) : null}
-
-                      {doctor.tags && doctor.tags.length > 0 ? (
-                        <div className="mt-2.5 flex flex-wrap gap-1.5">
-                          {doctor.tags.slice(0, 3).map((tag) => (
-                            <span
-                              key={tag}
-                              className="rounded-md bg-surface-subtle px-2 py-0.5 text-[11px] font-medium text-body"
-                            >
-                              {tag}
-                            </span>
-                          ))}
-                        </div>
-                      ) : null}
-
-                      <div className="mt-3.5 flex flex-wrap gap-2">
+                      {/* Top floating badges */}
+                      <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
                         {doctor.availabilityLabel ? (
                           <span
                             className={cn(
-                              "rounded-full border px-2.5 py-0.5 text-xs font-semibold",
+                              "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold shadow-sm backdrop-blur-md",
                               availabilityBadgeClass[tone]
                             )}
                           >
                             {doctor.availabilityLabel}
                           </span>
-                        ) : null}
-                        {doctor.price !== "" && doctor.price !== undefined ? (
-                          <span className="rounded-full border border-border bg-surface-subtle px-2.5 py-0.5 font-number text-xs font-semibold text-body">
-                            {doctor.price}
+                        ) : (
+                          <span />
+                        )}
+
+                        {rating !== null ? (
+                          <span className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-black/55 px-2.5 py-1 font-number text-[11px] font-semibold text-white backdrop-blur-md">
+                            <Star className="size-3 fill-warning text-warning" />
+                            {rating.toFixed(1)}
+                            {typeof doctor.reviewCount === "number" ? (
+                              <span className="font-normal text-white/75">
+                                ({doctor.reviewCount})
+                              </span>
+                            ) : null}
                           </span>
                         ) : null}
                       </div>
+
+                      {/* Bottom-left verified / BMDC pill over image */}
+                      {isVerified ? (
+                        <div className="absolute bottom-3 left-3 flex flex-wrap items-center gap-1.5">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-white/92 px-2.5 py-0.5 text-[11px] font-semibold text-brand shadow-sm backdrop-blur-sm dark:bg-surface/90">
+                            <BadgeCheck className="size-3.5 shrink-0" />
+                            {doctor.bmdcRegistration
+                              ? `BMDC: ${doctor.bmdcRegistration}`
+                              : "Verified Doctor"}
+                          </span>
+                        </div>
+                      ) : null}
                     </div>
 
-                    <div
-                      className={cn(
-                        "flex gap-2 p-4",
-                        viewMode === "grid"
-                          ? "border-t border-border bg-table-head/60"
-                          : "border-t border-border bg-table-head/60 sm:w-52 sm:shrink-0 sm:border-t-0 sm:border-l"
-                      )}
-                    >
-                      <Link
-                        href={`/doctors/${doctor.id}`}
-                        className="inline-flex h-9 flex-1 items-center justify-center rounded-lg bg-brand-gradient px-3 text-xs font-semibold text-on-primary shadow-primary transition-opacity hover:opacity-95"
+                    {/* Card Content + Footer */}
+                    <div className="flex min-w-0 flex-1 flex-col">
+                      <div className="flex-1 space-y-3 p-5">
+                        {/* Name & Speciality */}
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <h3 className="truncate font-heading text-lg font-bold tracking-tight text-heading">
+                              {doctor.name}
+                            </h3>
+                            {isVerified ? (
+                              <BadgeCheck
+                                className="size-4 shrink-0 text-brand"
+                                aria-label="Verified doctor"
+                              />
+                            ) : null}
+                          </div>
+                          <p className="mt-0.5 truncate text-sm font-semibold text-brand">
+                            {specialtyLine || "Medical Specialist"}
+                          </p>
+                        </div>
+
+                        {/* Structured Metadata Rows */}
+                        {degreeLine ||
+                        roleLine ||
+                        (doctor.experienceYears !== "" &&
+                          doctor.experienceYears !== undefined) ||
+                        doctor.languages ? (
+                          <div className="space-y-1.5 text-xs text-body">
+                            {degreeLine ? (
+                              <p className="flex items-start gap-2">
+                                <GraduationCap className="mt-0.5 size-3.5 shrink-0 text-brand/80" />
+                                <span className="line-clamp-1">
+                                  {degreeLine}
+                                </span>
+                              </p>
+                            ) : null}
+
+                            {roleLine ? (
+                              <p className="flex items-start gap-2">
+                                <Building2 className="mt-0.5 size-3.5 shrink-0 text-brand/80" />
+                                <span className="line-clamp-1">{roleLine}</span>
+                              </p>
+                            ) : null}
+
+                            {(doctor.experienceYears !== "" &&
+                              doctor.experienceYears !== undefined) ||
+                            doctor.languages ? (
+                              <p className="flex items-center gap-2">
+                                <Briefcase className="size-3.5 shrink-0 text-brand/80" />
+                                <span className="truncate">
+                                  {[
+                                    doctor.experienceYears !== "" &&
+                                    doctor.experienceYears !== undefined
+                                      ? `${doctor.experienceYears} yrs experience`
+                                      : "",
+                                    doctor.languages ?? "",
+                                  ]
+                                    .filter(Boolean)
+                                    .join(" · ")}
+                                </span>
+                              </p>
+                            ) : null}
+                          </div>
+                        ) : null}
+
+                        {/* Search Tags */}
+                        {visibleTags.length > 0 ? (
+                          <div className="flex flex-wrap gap-1.5 pt-0.5">
+                            {visibleTags.map((tag) => (
+                              <span
+                                key={tag}
+                                className="rounded-md border border-border/80 bg-surface-subtle px-2 py-0.5 text-[11px] font-medium text-body"
+                              >
+                                {tag}
+                              </span>
+                            ))}
+                            {extraTagCount > 0 ? (
+                              <span className="rounded-md bg-brand-soft px-2 py-0.5 font-number text-[11px] font-semibold text-brand">
+                                +{extraTagCount}
+                              </span>
+                            ) : null}
+                          </div>
+                        ) : null}
+                      </div>
+
+                      {/* Footer: Fee + Actions */}
+                      <div
+                        className={cn(
+                          "flex flex-wrap items-center justify-between gap-3 border-t border-border bg-table-head/60 px-4 py-3.5 sm:px-5",
+                          !isGrid && "flex-col items-stretch sm:flex-row sm:items-center"
+                        )}
                       >
-                        {DOCTORS_PAGE_COPY.bookButton}
-                      </Link>
-                      <Link
-                        href={`/doctors/${doctor.id}`}
-                        className="inline-flex h-9 items-center justify-center rounded-lg border border-border bg-surface px-3 text-xs font-semibold text-heading transition-colors hover:bg-surface-subtle"
-                      >
-                        {DOCTORS_PAGE_COPY.detailsButton}
-                      </Link>
+                        {hasPrice ? (
+                          <div className="min-w-0 shrink-0">
+                            <span className="block text-[10px] font-semibold tracking-wider text-caption uppercase">
+                              Consultation
+                            </span>
+                            <span className="font-number text-sm font-bold text-heading">
+                              {doctor.price}
+                            </span>
+                          </div>
+                        ) : null}
+
+                        <div
+                          className={cn(
+                            "flex w-full items-center gap-2",
+                            isGrid
+                              ? hasPrice
+                                ? "sm:ml-auto sm:w-auto"
+                                : "w-full"
+                              : "sm:ml-auto sm:w-auto"
+                          )}
+                        >
+                          <Link
+                            href={`/doctors/${doctor.id}`}
+                            className={cn(
+                              "inline-flex h-9 flex-1 items-center justify-center rounded-lg bg-brand-gradient px-4 text-xs font-semibold whitespace-nowrap text-on-primary shadow-primary transition-opacity hover:opacity-95",
+                              isGrid
+                                ? hasPrice && "sm:flex-none"
+                                : "sm:min-w-[116px] sm:flex-none"
+                            )}
+                          >
+                            {DOCTORS_PAGE_COPY.bookButton}
+                          </Link>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setSelectedDoctor({ doctor, gradient })
+                            }
+                            className="inline-flex h-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface px-3.5 text-xs font-semibold whitespace-nowrap text-heading transition-colors hover:bg-surface-subtle"
+                          >
+                            {DOCTORS_PAGE_COPY.detailsButton}
+                          </button>
+                        </div>
+                      </div>
                     </div>
                   </article>
                 )
@@ -496,6 +657,12 @@ export default function DoctorsDirectory({
           ) : null}
         </div>
       </section>
+
+      <DoctorDetailsModal
+        doctor={selectedDoctor?.doctor ?? null}
+        gradient={selectedDoctor?.gradient}
+        onClose={() => setSelectedDoctor(null)}
+      />
     </>
   )
 }

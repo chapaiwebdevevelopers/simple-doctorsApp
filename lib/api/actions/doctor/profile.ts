@@ -4,7 +4,7 @@ import type {
   DoctorProfileData,
   DoctorProfilePayload,
 } from "@/type/doctor-profile"
-import { actionMethod } from "../actionmethod"
+import { actionMethod } from "../../actionmethod"
 import { getSession } from "../../token"
 
 export const getDoctorProfile =

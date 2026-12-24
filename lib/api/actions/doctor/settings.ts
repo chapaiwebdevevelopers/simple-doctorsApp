@@ -1,7 +1,7 @@
 "use server"
 
 import type { DoctorAppointmentSettings } from "@/type/doctor-settings"
-import { actionMethod } from "../actionmethod"
+import { actionMethod } from "../../actionmethod"
 import { getSession } from "../../token"
 
 export const getDoctorSettings =
