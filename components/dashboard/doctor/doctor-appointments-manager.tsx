@@ -171,7 +171,7 @@ export default function DoctorAppointmentsManager({
     visitFilter !== "all"
 
   return (
-    <div className="w-full space-y-6">
+    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       <DashboardPageHeader
         title="My Appointments"
         description={
@@ -184,7 +184,7 @@ export default function DoctorAppointmentsManager({
             type="button"
             onClick={handleRefresh}
             disabled={refreshing}
-            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-border bg-surface px-3.5 text-xs font-semibold text-heading transition-colors hover:bg-surface-subtle disabled:opacity-60"
+            className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-border bg-surface px-3.5 text-xs font-semibold text-heading transition-colors hover:bg-surface-subtle disabled:opacity-60 sm:w-auto"
           >
             <RefreshCw
               className={cn("size-3.5", refreshing && "animate-spin")}
@@ -195,58 +195,60 @@ export default function DoctorAppointmentsManager({
       />
 
       {/* KPI Strip */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-2xl border border-border bg-surface p-4 shadow-card">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <div className="min-w-0 rounded-2xl border border-border bg-surface p-3.5 shadow-card sm:p-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-caption">
+            <span className="truncate text-xs font-semibold text-caption">
               Total Bookings
             </span>
-            <CalendarDays className="size-4 text-brand" />
+            <CalendarDays className="size-4 shrink-0 text-brand" />
           </div>
-          <p className="mt-2 font-number text-2xl font-bold text-heading">
+          <p className="mt-2 font-number text-xl font-bold text-heading sm:text-2xl">
             {stats.total}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-border bg-surface p-4 shadow-card">
+        <div className="min-w-0 rounded-2xl border border-border bg-surface p-3.5 shadow-card sm:p-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-caption">
+            <span className="truncate text-xs font-semibold text-caption">
               Pending / Paid
             </span>
-            <CalendarClock className="size-4 text-warning" />
+            <CalendarClock className="size-4 shrink-0 text-warning" />
           </div>
-          <p className="mt-2 font-number text-2xl font-bold text-heading">
+          <p className="mt-2 font-number text-xl font-bold text-heading sm:text-2xl">
             {stats.pendingOrPaid}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-border bg-surface p-4 shadow-card">
+        <div className="min-w-0 rounded-2xl border border-border bg-surface p-3.5 shadow-card sm:p-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-caption">Approved</span>
-            <CalendarCheck2 className="size-4 text-info" />
+            <span className="truncate text-xs font-semibold text-caption">
+              Approved
+            </span>
+            <CalendarCheck2 className="size-4 shrink-0 text-info" />
           </div>
-          <p className="mt-2 font-number text-2xl font-bold text-heading">
+          <p className="mt-2 font-number text-xl font-bold text-heading sm:text-2xl">
             {stats.approved}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-border bg-surface p-4 shadow-card">
+        <div className="min-w-0 rounded-2xl border border-border bg-surface p-3.5 shadow-card sm:p-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-caption">
+            <span className="truncate text-xs font-semibold text-caption">
               Completed
             </span>
-            <CheckCircle2 className="size-4 text-success" />
+            <CheckCircle2 className="size-4 shrink-0 text-success" />
           </div>
-          <p className="mt-2 font-number text-2xl font-bold text-heading">
+          <p className="mt-2 font-number text-xl font-bold text-heading sm:text-2xl">
             {stats.completed}
           </p>
         </div>
       </div>
 
       {/* Filters Toolbar */}
-      <div className="rounded-2xl border border-border bg-surface p-4 shadow-card">
-        <div className="flex flex-col gap-3 md:flex-row md:items-end">
-          <div className="min-w-0 flex-1 space-y-1.5">
+      <div className="rounded-2xl border border-border bg-surface p-3.5 shadow-card sm:p-4">
+        <div className="grid gap-3 sm:grid-cols-2 lg:flex lg:items-end">
+          <div className="min-w-0 space-y-1.5 sm:col-span-2 lg:flex-1">
             <label
               htmlFor="appointments-search"
               className="block text-xs font-semibold text-heading"
@@ -266,7 +268,7 @@ export default function DoctorAppointmentsManager({
             </div>
           </div>
 
-          <div className="w-full space-y-1.5 md:w-48">
+          <div className="w-full space-y-1.5 lg:w-44 lg:shrink-0">
             <label
               htmlFor="appointments-status"
               className="block text-xs font-semibold text-heading"
@@ -290,7 +292,7 @@ export default function DoctorAppointmentsManager({
             </select>
           </div>
 
-          <div className="w-full space-y-1.5 md:w-52">
+          <div className="w-full space-y-1.5 lg:w-52 lg:shrink-0">
             <label
               htmlFor="appointments-visit-type"
               className="block text-xs font-semibold text-heading"
@@ -317,7 +319,7 @@ export default function DoctorAppointmentsManager({
             <button
               type="button"
               onClick={handleResetFilters}
-              className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg border border-border bg-surface px-4 text-xs font-semibold text-heading transition-colors hover:bg-surface-subtle"
+              className="inline-flex h-10 w-full shrink-0 items-center justify-center rounded-lg border border-border bg-surface px-4 text-xs font-semibold text-heading transition-colors hover:bg-surface-subtle sm:col-span-2 lg:w-auto"
             >
               Clear
             </button>
@@ -350,16 +352,16 @@ export default function DoctorAppointmentsManager({
       ) : (
         <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-card">
           {/* Desktop Table */}
-          <div className="hidden overflow-x-auto md:block">
-            <table className="w-full text-left text-sm">
+          <div className="hidden overflow-x-auto lg:block">
+            <table className="w-full min-w-[780px] text-left text-sm">
               <thead className="border-b border-border bg-table-head/70 text-xs font-semibold tracking-wide text-caption uppercase">
                 <tr>
-                  <th className="px-5 py-3.5">Date &amp; Slot</th>
-                  <th className="px-5 py-3.5">Patient</th>
-                  <th className="px-5 py-3.5">Visit &amp; Location</th>
-                  <th className="px-5 py-3.5">Fee</th>
-                  <th className="px-5 py-3.5">Status</th>
-                  <th className="px-5 py-3.5 text-right">Actions</th>
+                  <th className="px-4 py-3.5 xl:px-5">Date &amp; Slot</th>
+                  <th className="px-4 py-3.5 xl:px-5">Patient</th>
+                  <th className="px-4 py-3.5 xl:px-5">Visit &amp; Location</th>
+                  <th className="px-4 py-3.5 xl:px-5">Fee</th>
+                  <th className="px-4 py-3.5 xl:px-5">Status</th>
+                  <th className="px-4 py-3.5 text-right xl:px-5">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -372,7 +374,7 @@ export default function DoctorAppointmentsManager({
                       key={booking.id}
                       className="transition-colors hover:bg-surface-subtle/50"
                     >
-                      <td className="px-5 py-4 align-top whitespace-nowrap">
+                      <td className="px-4 py-4 align-top whitespace-nowrap xl:px-5">
                         <p className="font-number font-semibold text-heading">
                           {booking.date || "—"}
                         </p>
@@ -383,25 +385,27 @@ export default function DoctorAppointmentsManager({
                         </p>
                       </td>
 
-                      <td className="px-5 py-4 align-top">
-                        <p className="font-semibold text-heading">
+                      <td className="max-w-[200px] px-4 py-4 align-top xl:px-5">
+                        <p className="truncate font-semibold text-heading">
                           {booking.patientName || "Patient"}
                         </p>
-                        <p className="mt-0.5 font-number text-xs text-caption">
+                        <p className="mt-0.5 truncate font-number text-xs text-caption">
                           {booking.patientEmail || shortId(booking.patientId)}
                         </p>
                       </td>
 
-                      <td className="px-5 py-4 align-top">
+                      <td className="max-w-[240px] px-4 py-4 align-top xl:px-5">
                         <p className="inline-flex items-center gap-1.5 font-medium text-heading">
                           {isOnline ? (
                             <Video className="size-3.5 shrink-0 text-brand" />
                           ) : (
                             <Stethoscope className="size-3.5 shrink-0 text-brand" />
                           )}
-                          {PAYMENT_VISIT_TYPE_LABELS[booking.visitType]}
+                          <span className="truncate">
+                            {PAYMENT_VISIT_TYPE_LABELS[booking.visitType]}
+                          </span>
                         </p>
-                        <p className="mt-0.5 text-xs text-caption">
+                        <p className="mt-0.5 truncate text-xs text-caption">
                           {isOnline
                             ? booking.meetingApp
                             : [
@@ -413,7 +417,7 @@ export default function DoctorAppointmentsManager({
                         </p>
                       </td>
 
-                      <td className="px-5 py-4 align-top whitespace-nowrap">
+                      <td className="px-4 py-4 align-top whitespace-nowrap xl:px-5">
                         <p className="font-number font-bold text-heading">
                           {formatMoney(booking.totalAmount)}
                         </p>
@@ -422,7 +426,7 @@ export default function DoctorAppointmentsManager({
                         </p>
                       </td>
 
-                      <td className="px-5 py-4 align-top whitespace-nowrap">
+                      <td className="px-4 py-4 align-top whitespace-nowrap xl:px-5">
                         <span
                           className={cn(
                             "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold",
@@ -433,7 +437,7 @@ export default function DoctorAppointmentsManager({
                         </span>
                       </td>
 
-                      <td className="px-5 py-4 text-right align-top whitespace-nowrap">
+                      <td className="px-4 py-4 text-right align-top whitespace-nowrap xl:px-5">
                         <button
                           type="button"
                           onClick={() => setSelectedBooking(booking)}
@@ -450,22 +454,23 @@ export default function DoctorAppointmentsManager({
             </table>
           </div>
 
-          {/* Mobile Stacked Cards */}
-          <div className="divide-y divide-border md:hidden">
+          {/* Mobile & Tablet Cards */}
+          <div className="divide-y divide-border lg:hidden">
             {filteredAppointments.map((booking) => {
               const isOnline =
                 booking.visitType === "video" ||
                 booking.visitType === "online_follow_up"
               return (
-                <div key={booking.id} className="space-y-3 p-4">
-                  <div className="flex items-start justify-between gap-2">
+                <div key={booking.id} className="space-y-3 p-4 sm:p-5">
+                  <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="font-number text-sm font-bold text-heading">
                         {booking.date || "—"} · {booking.slot}
+                        {booking.endTime ? ` – ${booking.endTime}` : ""}
                       </p>
                       <p className="mt-0.5 truncate text-xs font-medium text-body">
                         {booking.patientName || "Patient"} (
-                        {shortId(booking.patientId)})
+                        {booking.patientEmail || shortId(booking.patientId)})
                       </p>
                     </div>
                     <span
@@ -478,16 +483,18 @@ export default function DoctorAppointmentsManager({
                     </span>
                   </div>
 
-                  <div className="space-y-1 text-xs text-caption">
-                    <p className="flex items-center gap-1.5 font-medium text-heading">
+                  <div className="grid gap-1.5 rounded-xl bg-surface-subtle/60 p-3 text-xs text-caption sm:grid-cols-2 sm:items-center">
+                    <p className="flex min-w-0 items-center gap-1.5 font-medium text-heading">
                       {isOnline ? (
-                        <Video className="size-3.5 text-brand" />
+                        <Video className="size-3.5 shrink-0 text-brand" />
                       ) : (
-                        <Building2 className="size-3.5 text-brand" />
+                        <Building2 className="size-3.5 shrink-0 text-brand" />
                       )}
-                      {PAYMENT_VISIT_TYPE_LABELS[booking.visitType]}
+                      <span className="truncate">
+                        {PAYMENT_VISIT_TYPE_LABELS[booking.visitType]}
+                      </span>
                     </p>
-                    <p>
+                    <p className="min-w-0 break-words sm:text-right">
                       {isOnline
                         ? booking.meetingApp
                         : [
@@ -499,14 +506,19 @@ export default function DoctorAppointmentsManager({
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between gap-3 pt-1">
-                    <span className="font-number text-sm font-bold text-heading">
-                      {formatMoney(booking.totalAmount)}
-                    </span>
+                  <div className="flex items-center justify-between gap-3 pt-0.5">
+                    <div>
+                      <span className="font-number text-sm font-bold text-heading">
+                        {formatMoney(booking.totalAmount)}
+                      </span>
+                      <span className="ml-2 font-number text-[11px] text-caption">
+                        (Fee: {formatMoney(booking.consultationFee)})
+                      </span>
+                    </div>
                     <button
                       type="button"
                       onClick={() => setSelectedBooking(booking)}
-                      className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-xs font-semibold text-heading transition-colors hover:bg-surface-subtle"
+                      className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-xs font-semibold text-heading transition-colors hover:bg-surface-subtle"
                     >
                       <Eye className="size-3.5" />
                       Details
@@ -533,12 +545,12 @@ export default function DoctorAppointmentsManager({
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
+            <div className="flex items-start justify-between gap-3 border-b border-border px-4 py-3.5 sm:px-5 sm:py-4">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <h2
                     id="appointment-details-title"
-                    className="font-heading text-lg font-bold text-heading"
+                    className="font-heading text-base font-bold text-heading sm:text-lg"
                   >
                     Appointment Details
                   </h2>
@@ -551,7 +563,7 @@ export default function DoctorAppointmentsManager({
                     {APPOINTMENT_STATUS_LABELS[selectedBooking.status]}
                   </span>
                 </div>
-                <p className="mt-0.5 truncate font-number text-xs text-caption">
+                <p className="mt-0.5 break-all font-number text-xs text-caption">
                   ID: {selectedBooking.id}
                 </p>
               </div>
@@ -566,9 +578,9 @@ export default function DoctorAppointmentsManager({
             </div>
 
             {/* Body */}
-            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5 text-sm">
+            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 text-sm sm:p-5">
               {/* Patient Info */}
-              <div className="rounded-xl border border-border bg-surface-subtle/50 p-4">
+              <div className="rounded-xl border border-border bg-surface-subtle/50 p-3.5 sm:p-4">
                 <p className="mb-2 flex items-center gap-1.5 text-xs font-bold tracking-wide text-caption uppercase">
                   <UserRound className="size-3.5 text-brand" />
                   Patient
@@ -576,11 +588,11 @@ export default function DoctorAppointmentsManager({
                 <p className="font-semibold text-heading">
                   {selectedBooking.patientName || "Patient"}
                 </p>
-                <p className="mt-0.5 font-number text-xs text-body">
+                <p className="mt-0.5 break-all font-number text-xs text-body">
                   Patient ID: {selectedBooking.patientId || "—"}
                 </p>
                 {selectedBooking.patientEmail ? (
-                  <p className="mt-0.5 text-xs text-body">
+                  <p className="mt-0.5 break-all text-xs text-body">
                     Email: {selectedBooking.patientEmail}
                   </p>
                 ) : null}
@@ -718,7 +730,7 @@ export default function DoctorAppointmentsManager({
                 <p className="text-xs font-bold tracking-wide text-caption uppercase">
                   Update Status
                 </p>
-                <div className="flex flex-wrap gap-2">
+                <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
                   {(
                     [
                       APPOINTMENT_STATUS.APPROVED,
@@ -735,7 +747,7 @@ export default function DoctorAppointmentsManager({
                         handleUpdateStatus(selectedBooking.id, nextStatus)
                       }
                       className={cn(
-                        "inline-flex h-8 items-center rounded-lg border px-3 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+                        "inline-flex h-9 items-center justify-center rounded-lg border px-3 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:h-8",
                         selectedBooking.status === nextStatus
                           ? statusBadgeStyles[nextStatus]
                           : "border-border bg-surface text-heading hover:bg-surface-subtle"
@@ -749,11 +761,11 @@ export default function DoctorAppointmentsManager({
             </div>
 
             {/* Footer */}
-            <div className="flex justify-end border-t border-border bg-table-head/70 px-5 py-3.5">
+            <div className="flex justify-end border-t border-border bg-table-head/70 px-4 py-3.5 sm:px-5">
               <button
                 type="button"
                 onClick={() => setSelectedBooking(null)}
-                className="inline-flex h-9 items-center justify-center rounded-lg border border-border bg-surface px-4 text-xs font-semibold text-heading transition-colors hover:bg-surface-subtle"
+                className="inline-flex h-9 w-full items-center justify-center rounded-lg border border-border bg-surface px-4 text-xs font-semibold text-heading transition-colors hover:bg-surface-subtle sm:w-auto"
               >
                 Close
               </button>

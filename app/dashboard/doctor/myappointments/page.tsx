@@ -22,19 +22,21 @@ export default async function DoctorAppointmentsPage() {
 
   if (session.user.role !== "doctor") {
     return (
-      <div className="rounded-2xl border border-danger/30 bg-danger-soft p-6 text-center">
-        <h1 className="font-heading text-lg font-bold text-danger">
-          Doctor Access Only
-        </h1>
-        <p className="mt-1 text-sm text-body">
-          Only doctors can view appointments on this page.
-        </p>
-        <Link
-          href="/dashboard"
-          className="mt-4 inline-flex h-9 items-center justify-center rounded-lg bg-brand-gradient px-4 text-xs font-semibold text-on-primary shadow-primary"
-        >
-          Back to Dashboard
-        </Link>
+      <div className="mx-auto w-full max-w-xl px-4 py-10 sm:px-6 lg:px-8">
+        <div className="rounded-2xl border border-danger/30 bg-danger-soft p-6 text-center">
+          <h1 className="font-heading text-lg font-bold text-danger">
+            Doctor Access Only
+          </h1>
+          <p className="mt-1 text-sm text-body">
+            Only doctors can view appointments on this page.
+          </p>
+          <Link
+            href="/dashboard"
+            className="mt-4 inline-flex h-9 items-center justify-center rounded-lg bg-brand-gradient px-4 text-xs font-semibold text-on-primary shadow-primary"
+          >
+            Back to Dashboard
+          </Link>
+        </div>
       </div>
     )
   }
